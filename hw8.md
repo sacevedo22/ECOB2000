@@ -1,5 +1,9 @@
-    library(ggplot2)
-    library(tidyverse)
+------------------------------------------------------------------------
+
+``` r
+library(ggplot2)
+library(tidyverse)
+```
 
     ## ── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
     ## ✔ dplyr     1.1.4     ✔ readr     2.1.6
@@ -11,8 +15,10 @@
     ## ✖ dplyr::lag()    masks stats::lag()
     ## ℹ Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
 
-    library(haven)
-    library(lmtest)
+``` r
+library(haven)
+library(lmtest)
+```
 
     ## Loading required package: zoo
     ## 
@@ -22,9 +28,11 @@
     ## 
     ##     as.Date, as.Date.numeric
 
-    library(sandwich)
-    library(dplyr)
-    library(car)
+``` r
+library(sandwich)
+library(dplyr)
+library(car)
+```
 
     ## Loading required package: carData
     ## 
@@ -38,46 +46,52 @@
     ## 
     ##     some
 
-    load("ACS2021_couples.RData")
+``` r
+load("ACS2021_couples.RData")
+```
 
 ## Here we create useful labels in the `RACE` and `h_race` data.
 
-    acs2021_couples$RACE <- fct_recode(as.factor(acs2021_couples$RACE),
-                                          "White" = "1",
-                                          "Black" = "2",
-                                          "American Indian or Alaska Native" = "3",
-                                          "Chinese" = "4",
-                                          "Japanese" = "5",
-                                          "Other Asian or Pacific Islander" = "6",
-                                          "Other race" = "7",
-                                          "two races" = "8",
-                                          "three races" = "9")
-                                          
-    acs2021_couples$h_race <- fct_recode(as.factor(acs2021_couples$h_race),
-                                       "White" = "1",
-                                       "Black" = "2",
-                                       "American Indian or Alaska Native" = "3",
-                                       "Chinese" = "4",
-                                       "Japanese" = "5",
-                                       "Other Asian or Pacific Islander" = "6",
-                                       "Other race" = "7",
-                                       "two races" = "8",
-                                       "three races" = "9")
+``` r
+acs2021_couples$RACE <- fct_recode(as.factor(acs2021_couples$RACE),
+                                      "White" = "1",
+                                      "Black" = "2",
+                                      "American Indian or Alaska Native" = "3",
+                                      "Chinese" = "4",
+                                      "Japanese" = "5",
+                                      "Other Asian or Pacific Islander" = "6",
+                                      "Other race" = "7",
+                                      "two races" = "8",
+                                      "three races" = "9")
+                                      
+acs2021_couples$h_race <- fct_recode(as.factor(acs2021_couples$h_race),
+                                   "White" = "1",
+                                   "Black" = "2",
+                                   "American Indian or Alaska Native" = "3",
+                                   "Chinese" = "4",
+                                   "Japanese" = "5",
+                                   "Other Asian or Pacific Islander" = "6",
+                                   "Other race" = "7",
+                                   "two races" = "8",
+                                   "three races" = "9")
 
-    acs2021_couples$HISPAN <- fct_recode(as.factor(acs2021_couples$HISPAN),
-                                         "Not Hispanic" = "0",
-                                         "Mexican" = "1",
-                                         "Puerto Rican" = "2",
-                                         "Cuban" = "3",
-                                         "Other" = "4")
-    acs2021_couples$h_hispan <- fct_recode(as.factor(acs2021_couples$h_hispan),
-                                         "Not Hispanic" = "0",
-                                         "Mexican" = "1",
-                                         "Puerto Rican" = "2",
-                                         "Cuban" = "3",
-                                         "Other" = "4")
+acs2021_couples$HISPAN <- fct_recode(as.factor(acs2021_couples$HISPAN),
+                                     "Not Hispanic" = "0",
+                                     "Mexican" = "1",
+                                     "Puerto Rican" = "2",
+                                     "Cuban" = "3",
+                                     "Other" = "4")
+acs2021_couples$h_hispan <- fct_recode(as.factor(acs2021_couples$h_hispan),
+                                     "Not Hispanic" = "0",
+                                     "Mexican" = "1",
+                                     "Puerto Rican" = "2",
+                                     "Cuban" = "3",
+                                     "Other" = "4")
+```
 
-    table(acs2021_couples$RACE, useNA = "ifany")
+``` r
+table(acs2021_couples$RACE, useNA = "ifany")
+```
 
     ## 
     ##                            White                            Black 
@@ -91,7 +105,9 @@
     ##                      three races 
     ##                             3559
 
-    table(acs2021_couples$h_race, useNA = "ifany")
+``` r
+table(acs2021_couples$h_race, useNA = "ifany")
+```
 
     ## 
     ##                            White                            Black 
@@ -105,13 +121,17 @@
     ##                      three races 
     ##                             3964
 
-    table(acs2021_couples$HISPAN, useNA = "ifany")
+``` r
+table(acs2021_couples$HISPAN, useNA = "ifany")
+```
 
     ## 
     ## Not Hispanic      Mexican Puerto Rican        Cuban        Other 
     ##       676801        58441         8292         4591        27939
 
-    table(acs2021_couples$h_hispan, useNA = "ifany")
+``` r
+table(acs2021_couples$h_hispan, useNA = "ifany")
+```
 
     ## 
     ## Not Hispanic      Mexican Puerto Rican        Cuban        Other 
@@ -119,49 +139,55 @@
 
 ## Here is the recreation of the simple measure of years of education we did in a previous lab. This makes it easier to work with `EDUC` and `h_educ` data.
 
-    acs2021_couples$educ_numeric <- fct_recode(acs2021_couples$EDUC,
-                                               "0" = "N/A or no schooling",
-                                               "2" = "Nursery school to grade 4",
-                                               "6.5" = "Grade 5, 6, 7, or 8",
-                                               "9" = "Grade 9",
-                                               "10" = "Grade 10",
-                                               "11" = "Grade 11",
-                                               "12" = "Grade 12",
-                                               "13" = "1 year of college",
-                                               "14" = "2 years of college",
-                                               "15" = "4 years of college",
-                                               "16" = "5+ years of college")
+``` r
+acs2021_couples$educ_numeric <- fct_recode(acs2021_couples$EDUC,
+                                           "0" = "N/A or no schooling",
+                                           "2" = "Nursery school to grade 4",
+                                           "6.5" = "Grade 5, 6, 7, or 8",
+                                           "9" = "Grade 9",
+                                           "10" = "Grade 10",
+                                           "11" = "Grade 11",
+                                           "12" = "Grade 12",
+                                           "13" = "1 year of college",
+                                           "14" = "2 years of college",
+                                           "15" = "4 years of college",
+                                           "16" = "5+ years of college")
 
-    acs2021_couples$educ_numeric <- droplevels(acs2021_couples$educ_numeric)
+acs2021_couples$educ_numeric <- droplevels(acs2021_couples$educ_numeric)
 
-    acs2021_couples$educ_numeric <- as.numeric(levels(acs2021_couples$educ_numeric))[acs2021_couples$educ_numeric]
+acs2021_couples$educ_numeric <- as.numeric(levels(acs2021_couples$educ_numeric))[acs2021_couples$educ_numeric]
 
-    acs2021_couples$h_educ_numeric <- fct_recode(acs2021_couples$h_educ,
-                                               "0" = "N/A or no schooling",
-                                               "2" = "Nursery school to grade 4",
-                                               "6.5" = "Grade 5, 6, 7, or 8",
-                                               "9" = "Grade 9",
-                                               "10" = "Grade 10",
-                                               "11" = "Grade 11",
-                                               "12" = "Grade 12",
-                                               "13" = "1 year of college",
-                                               "14" = "2 years of college",
-                                               "15" = "4 years of college",
-                                               "16" = "5+ years of college")
+acs2021_couples$h_educ_numeric <- fct_recode(acs2021_couples$h_educ,
+                                           "0" = "N/A or no schooling",
+                                           "2" = "Nursery school to grade 4",
+                                           "6.5" = "Grade 5, 6, 7, or 8",
+                                           "9" = "Grade 9",
+                                           "10" = "Grade 10",
+                                           "11" = "Grade 11",
+                                           "12" = "Grade 12",
+                                           "13" = "1 year of college",
+                                           "14" = "2 years of college",
+                                           "15" = "4 years of college",
+                                           "16" = "5+ years of college")
 
-    acs2021_couples$h_educ_numeric <- droplevels(acs2021_couples$h_educ_numeric)
+acs2021_couples$h_educ_numeric <- droplevels(acs2021_couples$h_educ_numeric)
 
-    acs2021_couples$h_educ_numeric <- as.numeric(levels(acs2021_couples$h_educ_numeric))[acs2021_couples$h_educ_numeric]
+acs2021_couples$h_educ_numeric <- as.numeric(levels(acs2021_couples$h_educ_numeric))[acs2021_couples$h_educ_numeric]
 
-    acs2021_couples$educ_diff <- acs2021_couples$educ_numeric - acs2021_couples$h_educ_numeric
+acs2021_couples$educ_diff <- acs2021_couples$educ_numeric - acs2021_couples$h_educ_numeric
+```
 
-    table(acs2021_couples$educ_numeric, useNA = "ifany")
+``` r
+table(acs2021_couples$educ_numeric, useNA = "ifany")
+```
 
     ## 
     ##      0      2    6.5      9     10     11     12     13     14     15     16 
     ##  13407   3435  14381   7069   8796   9860 275597  94145  68581 170194 110599
 
-    table(acs2021_couples$h_educ_numeric, useNA = "ifany")
+``` r
+table(acs2021_couples$h_educ_numeric, useNA = "ifany")
+```
 
     ## 
     ##      0      2    6.5      9     10     11     12     13     14     15     16 
@@ -169,31 +195,41 @@
 
 ## Here we fix the labeling of `h_sex` so that we can easily work with the data.
 
-    acs2021_couples$h_sex <- fct_recode(as.factor(acs2021_couples$h_sex), 
-                                                    "Male"="1",
-                                                    "Female"="2")
+``` r
+acs2021_couples$h_sex <- fct_recode(as.factor(acs2021_couples$h_sex), 
+                                                "Male"="1",
+                                                "Female"="2")
+```
 
 ## Here we create `age_diff` as we did in the prervious lab.
 
-    acs2021_couples$age_diff <- acs2021_couples$AGE - acs2021_couples$h_age
+``` r
+acs2021_couples$age_diff <- acs2021_couples$AGE - acs2021_couples$h_age
+```
 
 ## Dummy variable created for if the man is more than 4 years older than the woman and he is the head of the house.
 
-    trad_data <- acs2021_couples %>% filter( (SEX == "Female") & (h_sex == "Male") )
+``` r
+trad_data <- acs2021_couples %>% filter( (SEX == "Female") & (h_sex == "Male") )
 
-    trad_data$he_more_than_4yrs_than_her <- as.numeric(trad_data$age_diff < -4)
+trad_data$he_more_than_4yrs_than_her <- as.numeric(trad_data$age_diff < -4)
+```
 
-    table(trad_data$he_more_than_4yrs_than_her,cut(trad_data$age_diff,c(-100,-10, -5, 0, 5, 10, 100)))
+``` r
+table(trad_data$he_more_than_4yrs_than_her,cut(trad_data$age_diff,c(-100,-10, -5, 0, 5, 10, 100)))
+```
 
     ##    
     ##     (-100,-10] (-10,-5] (-5,0]  (0,5] (5,10] (10,100]
     ##   0          0        0 223527  69982  11563     3773
     ##   1      32839    70591      0      0      0        0
 
-## The first two regressions that are run, will be including age and education variables. Our dependent variable, or *y*, here is `he_more_than_4yrs_than_her`.
+## The first two regressions that are run, will be including age and education variables. Our dependent variable, or $`y`$, here is `he_more_than_4yrs_than_her`.
 
-    ols_out1 <- lm(he_more_than_4yrs_than_her ~ educ_numeric + h_educ_numeric + AGE, data = trad_data)
-    summary(ols_out1)
+``` r
+ols_out1 <- lm(he_more_than_4yrs_than_her ~ educ_numeric + h_educ_numeric + AGE, data = trad_data)
+summary(ols_out1)
+```
 
     ## 
     ## Call:
@@ -217,8 +253,10 @@
     ## Multiple R-squared:  0.01157,    Adjusted R-squared:  0.01156 
     ## F-statistic:  1608 on 3 and 412271 DF,  p-value: < 2.2e-16
 
-    ols_out2 <- lm(he_more_than_4yrs_than_her ~ EDUC + h_educ + AGE, data = trad_data)
-    summary(ols_out2)
+``` r
+ols_out2 <- lm(he_more_than_4yrs_than_her ~ EDUC + h_educ + AGE, data = trad_data)
+summary(ols_out2)
+```
 
     ## 
     ## Call:
@@ -260,7 +298,9 @@
     ## Multiple R-squared:  0.01323,    Adjusted R-squared:  0.01318 
     ## F-statistic: 263.3 on 21 and 412253 DF,  p-value: < 2.2e-16
 
-    coeftest(ols_out1, vcov = vcovHC)
+``` r
+coeftest(ols_out1, vcov = vcovHC)
+```
 
     ## 
     ## t test of coefficients:
@@ -273,7 +313,9 @@
     ## ---
     ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
-    coeftest(ols_out2, vcov = vcovHC)
+``` r
+coeftest(ols_out2, vcov = vcovHC)
+```
 
     ## 
     ## t test of coefficients:
@@ -304,18 +346,20 @@
     ## ---
     ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
-    library(modelsummary)
+``` r
+library(modelsummary)
 
-    modelsummary(
-      list(
-        "model 1" = ols_out1,
-        "model 2" = ols_out2
-      ),
-      vcov = "HC1",
-      statistic = "({std.error})",
-      stars = TRUE,
-      title = "Regression Results: Educational Attainment"
-    )
+modelsummary(
+  list(
+    "model 1" = ols_out1,
+    "model 2" = ols_out2
+  ),
+  vcov = "HC1",
+  statistic = "({std.error})",
+  stars = TRUE,
+  title = "Regression Results: Educational Attainment"
+)
+```
 
 <table style="width:86%;">
 <caption>Regression Results: Educational Attainment</caption>
@@ -628,38 +672,40 @@
 
 ## Here are some intersting graphs that visualize our regression results.
 
-    # Extract robust regression results
-    edu_results <- coeftest(
-      ols_out2,
-      vcov = vcovHC(ols_out2, type = "HC1")
-    )
+``` r
+# Extract robust regression results
+edu_results <- coeftest(
+  ols_out2,
+  vcov = vcovHC(ols_out2, type = "HC1")
+)
 
-    edu_results <- data.frame(
-      term = rownames(edu_results),
-      estimate = edu_results[, 1],
-      std.error = edu_results[, 2]
-    )
+edu_results <- data.frame(
+  term = rownames(edu_results),
+  estimate = edu_results[, 1],
+  std.error = edu_results[, 2]
+)
 
-    # Calculate 95% confidence intervals
-    edu_results <- edu_results %>%
-      mutate(
-        conf.low = estimate - 1.96 * std.error,
-        conf.high = estimate + 1.96 * std.error
-      ) %>%
-      filter(grepl("^EDUC|^h_educ", term))
+# Calculate 95% confidence intervals
+edu_results <- edu_results %>%
+  mutate(
+    conf.low = estimate - 1.96 * std.error,
+    conf.high = estimate + 1.96 * std.error
+  ) %>%
+  filter(grepl("^EDUC|^h_educ", term))
 
-    # Create graph
-    ggplot(edu_results, aes(x = estimate, y = reorder(term, estimate))) +
-      geom_point(color = "steelblue", size = 2) +
-      geom_errorbarh(aes(xmin = conf.low, xmax = conf.high),
-                     height = 0.2) +
-      geom_vline(xintercept = 0, linetype = "dashed") +
-      labs(
-        title = "Education and Spousal Age Differences",
-        x = "Estimated coefficient",
-        y = "Education category"
-      ) +
-      theme_minimal()
+# Create graph
+ggplot(edu_results, aes(x = estimate, y = reorder(term, estimate))) +
+  geom_point(color = "steelblue", size = 2) +
+  geom_errorbarh(aes(xmin = conf.low, xmax = conf.high),
+                 height = 0.2) +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  labs(
+    title = "Education and Spousal Age Differences",
+    x = "Estimated coefficient",
+    y = "Education category"
+  ) +
+  theme_minimal()
+```
 
     ## Warning: `geom_errorbarh()` was deprecated in ggplot2 4.0.0.
     ## ℹ Please use the `orientation` argument of `geom_errorbar()` instead.
@@ -669,43 +715,47 @@
 
     ## `height` was translated to `width`.
 
-![](hw8_files/figure-markdown_strict/unnamed-chunk-14-1.png)
+![](hw8_files/figure-gfm/unnamed-chunk-14-1.png)<!-- -->
 
-    ggplot(trad_data, aes(x = educ_numeric,
-                          y = he_more_than_4yrs_than_her)) +
-      stat_summary(
-        fun = mean,
-        geom = "point",
-        color = "steelblue",
-        size = 3
-      ) +
-      stat_summary(
-        fun = mean,
-        geom = "line",
-        aes(group = 1),
-        color = "red"
-      ) +
-      labs(
-        title = "Education and Spousal Age Differences",
-        x = "Wife's Years of Education",
-        y = "Proportion with Husband More Than 4 Years Older"
-      ) +
-      theme_minimal()
+``` r
+ggplot(trad_data, aes(x = educ_numeric,
+                      y = he_more_than_4yrs_than_her)) +
+  stat_summary(
+    fun = mean,
+    geom = "point",
+    color = "steelblue",
+    size = 3
+  ) +
+  stat_summary(
+    fun = mean,
+    geom = "line",
+    aes(group = 1),
+    color = "red"
+  ) +
+  labs(
+    title = "Education and Spousal Age Differences",
+    x = "Wife's Years of Education",
+    y = "Proportion with Husband More Than 4 Years Older"
+  ) +
+  theme_minimal()
+```
 
-![](hw8_files/figure-markdown_strict/unnamed-chunk-15-1.png)
+![](hw8_files/figure-gfm/unnamed-chunk-15-1.png)<!-- -->
 
-    ggplot(trad_data, aes(x = EDUC,
-                          y = he_more_than_4yrs_than_her)) +
-      stat_summary(fun = mean, geom = "bar", fill = "darkgreen") +
-      labs(
-        title = "Spousal Age Differences by Wife's Education",
-        x = "Wife's Education",
-        y = "Proportion with Husband More Than 4 Years Older"
-      ) +
-      theme_minimal() +
-      theme(axis.text.x = element_text(angle = 45, hjust = 1))
+``` r
+ggplot(trad_data, aes(x = EDUC,
+                      y = he_more_than_4yrs_than_her)) +
+  stat_summary(fun = mean, geom = "bar", fill = "darkgreen") +
+  labs(
+    title = "Spousal Age Differences by Wife's Education",
+    x = "Wife's Education",
+    y = "Proportion with Husband More Than 4 Years Older"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
 
-![](hw8_files/figure-markdown_strict/unnamed-chunk-16-1.png)
+![](hw8_files/figure-gfm/unnamed-chunk-16-1.png)<!-- -->
 
 ## Model 1: Education and Age Differences Between Spouses
 
@@ -748,22 +798,24 @@
 
 ## Joint Hypothesis Tests
 
-    linearHypothesis(
-      ols_out2,
-      c(
-        "EDUCNursery school to grade 4 = 0",
-        "EDUCGrade 5, 6, 7, or 8 = 0",
-        "EDUCGrade 9 = 0",
-        "EDUCGrade 10 = 0",
-        "EDUCGrade 11 = 0",
-        "EDUCGrade 12 = 0",
-        "EDUC1 year of college = 0",
-        "EDUC2 years of college = 0",
-        "EDUC4 years of college = 0",
-        "EDUC5+ years of college = 0"
-      ),
-      vcov. = vcovHC(ols_out2, type = "HC1")
-    )
+``` r
+linearHypothesis(
+  ols_out2,
+  c(
+    "EDUCNursery school to grade 4 = 0",
+    "EDUCGrade 5, 6, 7, or 8 = 0",
+    "EDUCGrade 9 = 0",
+    "EDUCGrade 10 = 0",
+    "EDUCGrade 11 = 0",
+    "EDUCGrade 12 = 0",
+    "EDUC1 year of college = 0",
+    "EDUC2 years of college = 0",
+    "EDUC4 years of college = 0",
+    "EDUC5+ years of college = 0"
+  ),
+  vcov. = vcovHC(ols_out2, type = "HC1")
+)
+```
 
     ## 
     ## Linear hypothesis test:
@@ -789,22 +841,24 @@
     ## ---
     ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
-    linearHypothesis(
-      ols_out2,
-      c(
-        "h_educNursery school to grade 4 = 0",
-        "h_educGrade 5, 6, 7, or 8 = 0",
-        "h_educGrade 9 = 0",
-        "h_educGrade 10 = 0",
-        "h_educGrade 11 = 0",
-        "h_educGrade 12 = 0",
-        "h_educ1 year of college = 0",
-        "h_educ2 years of college = 0",
-        "h_educ4 years of college = 0",
-        "h_educ5+ years of college = 0"
-      ),
-      vcov. = vcovHC(ols_out2, type = "HC1")
-    )
+``` r
+linearHypothesis(
+  ols_out2,
+  c(
+    "h_educNursery school to grade 4 = 0",
+    "h_educGrade 5, 6, 7, or 8 = 0",
+    "h_educGrade 9 = 0",
+    "h_educGrade 10 = 0",
+    "h_educGrade 11 = 0",
+    "h_educGrade 12 = 0",
+    "h_educ1 year of college = 0",
+    "h_educ2 years of college = 0",
+    "h_educ4 years of college = 0",
+    "h_educ5+ years of college = 0"
+  ),
+  vcov. = vcovHC(ols_out2, type = "HC1")
+)
+```
 
     ## 
     ## Linear hypothesis test:
@@ -831,7 +885,7 @@
     ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
 - The joint hypothesis test for the wife’s education is highly
-  statistically significant (F = 131.51, p&lt; 0.001). Therefore, we
+  statistically significant (F = 131.51, p\< 0.001). Therefore, we
   reject the null hypothesis that all of the wife’s education
   coefficients are jointly equal to zero. This indicates that the wife’s
   educational attainment, considered as a whole, is significantly
@@ -851,11 +905,13 @@
 
 ## This next regression includes variables related to education, age, and region.
 
-    ols_out3 <- lm(
-      he_more_than_4yrs_than_her ~ educ_numeric + h_educ_numeric + AGE + as.factor(REGION),
-      data = trad_data
-    )
-    summary(ols_out3)
+``` r
+ols_out3 <- lm(
+  he_more_than_4yrs_than_her ~ educ_numeric + h_educ_numeric + AGE + as.factor(REGION),
+  data = trad_data
+)
+summary(ols_out3)
+```
 
     ## 
     ## Call:
@@ -887,7 +943,9 @@
     ## Multiple R-squared:  0.01283,    Adjusted R-squared:  0.0128 
     ## F-statistic: 487.1 on 11 and 412263 DF,  p-value: < 2.2e-16
 
-    coeftest(ols_out3, vcov = vcovHC)
+``` r
+coeftest(ols_out3, vcov = vcovHC)
+```
 
     ## 
     ## t test of coefficients:
@@ -908,13 +966,15 @@
     ## ---
     ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
-    modelsummary(
-      list("model 3" = ols_out3),
-      vcov = "HC1",
-      statistic = "({std.error})",
-      stars = TRUE,
-      title = "Regression Results: Education and Region"
-    )
+``` r
+modelsummary(
+  list("model 3" = ols_out3),
+  vcov = "HC1",
+  statistic = "({std.error})",
+  stars = TRUE,
+  title = "Regression Results: Education and Region"
+)
+```
 
 <table style="width:50%;">
 <caption>Regression Results: Education and Region</caption>
@@ -1086,12 +1146,14 @@
 
 # In the last regression we will take a look at race.
 
-    ols_out4 <- lm(
-      he_more_than_4yrs_than_her ~ educ_numeric + h_educ_numeric + AGE + RACE + h_race + HISPAN + h_hispan,
-      data = trad_data
-    )
+``` r
+ols_out4 <- lm(
+  he_more_than_4yrs_than_her ~ educ_numeric + h_educ_numeric + AGE + RACE + h_race + HISPAN + h_hispan,
+  data = trad_data
+)
 
-    summary(ols_out4)
+summary(ols_out4)
+```
 
     ## 
     ## Call:
@@ -1168,7 +1230,9 @@
     ## Multiple R-squared:  0.01768,    Adjusted R-squared:  0.01761 
     ## F-statistic: 274.8 on 27 and 412247 DF,  p-value: < 2.2e-16
 
-    coeftest(ols_out4, vcov = vcovHC(ols_out4, type = "HC1"))
+``` r
+coeftest(ols_out4, vcov = vcovHC(ols_out4, type = "HC1"))
+```
 
     ## 
     ## t test of coefficients:
@@ -1234,13 +1298,15 @@
     ## ---
     ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
-    modelsummary(
-      list("model 4" = ols_out4),
-      vcov = "HC1",
-      statistic = "({std.error})",
-      stars = TRUE,
-      title = "Regression Results: Education, Race and Hispanic Origin"
-    )
+``` r
+modelsummary(
+  list("model 4" = ols_out4),
+  vcov = "HC1",
+  statistic = "({std.error})",
+  stars = TRUE,
+  title = "Regression Results: Education, Race and Hispanic Origin"
+)
+```
 
 <table style="width:76%;">
 <caption>Regression Results: Education, Race and Hispanic
@@ -1543,20 +1609,22 @@ Origin</caption>
 
 ## Joint Hypothesis tests for wife’s and husband’s race.
 
-    linearHypothesis(
-      ols_out4,
-      c(
-        "RACEBlack = 0",
-        "RACEAmerican Indian or Alaska Native = 0",
-        "RACEChinese = 0",
-        "RACEJapanese = 0",
-        "RACEOther Asian or Pacific Islander = 0",
-        "RACEOther race = 0",
-        "RACEtwo races = 0",
-        "RACEthree races = 0"
-      ),
-      vcov. = vcovHC(ols_out4, type = "HC1")
-    )
+``` r
+linearHypothesis(
+  ols_out4,
+  c(
+    "RACEBlack = 0",
+    "RACEAmerican Indian or Alaska Native = 0",
+    "RACEChinese = 0",
+    "RACEJapanese = 0",
+    "RACEOther Asian or Pacific Islander = 0",
+    "RACEOther race = 0",
+    "RACEtwo races = 0",
+    "RACEthree races = 0"
+  ),
+  vcov. = vcovHC(ols_out4, type = "HC1")
+)
+```
 
     ## 
     ## Linear hypothesis test:
@@ -1581,20 +1649,22 @@ Origin</caption>
     ## ---
     ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
-    linearHypothesis(
-      ols_out4,
-      c(
-        "h_raceBlack = 0",
-        "h_raceAmerican Indian or Alaska Native = 0",
-        "h_raceChinese = 0",
-        "h_raceJapanese = 0",
-        "h_raceOther Asian or Pacific Islander = 0",
-        "h_raceOther race = 0",
-        "h_racetwo races = 0",
-        "h_racethree races = 0"
-      ),
-      vcov. = vcovHC(ols_out4, type = "HC1")
-    )
+``` r
+linearHypothesis(
+  ols_out4,
+  c(
+    "h_raceBlack = 0",
+    "h_raceAmerican Indian or Alaska Native = 0",
+    "h_raceChinese = 0",
+    "h_raceJapanese = 0",
+    "h_raceOther Asian or Pacific Islander = 0",
+    "h_raceOther race = 0",
+    "h_racetwo races = 0",
+    "h_racethree races = 0"
+  ),
+  vcov. = vcovHC(ols_out4, type = "HC1")
+)
+```
 
     ## 
     ## Linear hypothesis test:
@@ -1645,76 +1715,82 @@ Origin</caption>
 
 ## Here are some interesting graphs that visualize the regression results for models 3 and 4.
 
-    ggplot(trad_data, aes(x = as.factor(REGION),
-                          y = he_more_than_4yrs_than_her)) +
-      stat_summary(fun = mean, geom = "bar", fill = "firebrick") +
-      labs(
-        title = "Spousal Age Differences Across Regions",
-        x = "Census Region",
-        y = "Proportion with Husband More Than 4 Years Older"
-      ) +
-      theme_minimal()
+``` r
+ggplot(trad_data, aes(x = as.factor(REGION),
+                      y = he_more_than_4yrs_than_her)) +
+  stat_summary(fun = mean, geom = "bar", fill = "firebrick") +
+  labs(
+    title = "Spousal Age Differences Across Regions",
+    x = "Census Region",
+    y = "Proportion with Husband More Than 4 Years Older"
+  ) +
+  theme_minimal()
+```
 
-![](hw8_files/figure-markdown_strict/unnamed-chunk-27-1.png)
+![](hw8_files/figure-gfm/unnamed-chunk-27-1.png)<!-- -->
 
-    ggplot(trad_data, aes(
-      x = educ_numeric,
-      y = he_more_than_4yrs_than_her,
-      color = RACE
-    )) +
-      geom_smooth(method = "lm", se = FALSE) +
-      labs(
-        title = "Education and Spousal Age Differences by Race",
-        x = "Wife's Education",
-        y = "Probability Husband Is More Than 4 Years Older",
-        color = "Wife's Race"
-      ) +
-      theme_minimal()
+``` r
+ggplot(trad_data, aes(
+  x = educ_numeric,
+  y = he_more_than_4yrs_than_her,
+  color = RACE
+)) +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(
+    title = "Education and Spousal Age Differences by Race",
+    x = "Wife's Education",
+    y = "Probability Husband Is More Than 4 Years Older",
+    color = "Wife's Race"
+  ) +
+  theme_minimal()
+```
 
     ## `geom_smooth()` using formula = 'y ~ x'
 
-![](hw8_files/figure-markdown_strict/unnamed-chunk-28-1.png)
+![](hw8_files/figure-gfm/unnamed-chunk-28-1.png)<!-- -->
 
-    library(ggplot2)
-    library(dplyr)
-    library(lmtest)
-    library(sandwich)
+``` r
+library(ggplot2)
+library(dplyr)
+library(lmtest)
+library(sandwich)
 
-    race_results <- coeftest(
-      ols_out4,
-      vcov = vcovHC(ols_out4, type = "HC1")
-    )
+race_results <- coeftest(
+  ols_out4,
+  vcov = vcovHC(ols_out4, type = "HC1")
+)
 
-    race_plot <- data.frame(
-      term = rownames(race_results),
-      estimate = race_results[, 1],
-      se = race_results[, 2]
-    ) %>%
-      filter(grepl("^RACE|^h_race", term)) %>%
-      mutate(
-        lower = estimate - 1.96 * se,
-        upper = estimate + 1.96 * se
-      )
+race_plot <- data.frame(
+  term = rownames(race_results),
+  estimate = race_results[, 1],
+  se = race_results[, 2]
+) %>%
+  filter(grepl("^RACE|^h_race", term)) %>%
+  mutate(
+    lower = estimate - 1.96 * se,
+    upper = estimate + 1.96 * se
+  )
 
-    ggplot(race_plot, aes(
-      x = estimate,
-      y = reorder(term, estimate)
-    )) +
-      geom_vline(xintercept = 0, linetype = "dashed") +
-      geom_errorbarh(
-        aes(xmin = lower, xmax = upper),
-        height = 0.2,
-        color = "red"
-      ) +
-      geom_point(color = "seagreen", size = 3) +
-      labs(
-        title = "Race and Spousal Age Differences",
-        subtitle = "Estimated coefficients with 95% robust confidence intervals",
-        x = "Regression coefficient",
-        y = "Race category"
-      ) +
-      theme_minimal()
+ggplot(race_plot, aes(
+  x = estimate,
+  y = reorder(term, estimate)
+)) +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  geom_errorbarh(
+    aes(xmin = lower, xmax = upper),
+    height = 0.2,
+    color = "red"
+  ) +
+  geom_point(color = "seagreen", size = 3) +
+  labs(
+    title = "Race and Spousal Age Differences",
+    subtitle = "Estimated coefficients with 95% robust confidence intervals",
+    x = "Regression coefficient",
+    y = "Race category"
+  ) +
+  theme_minimal()
+```
 
     ## `height` was translated to `width`.
 
-![](hw8_files/figure-markdown_strict/unnamed-chunk-29-1.png)
+![](hw8_files/figure-gfm/unnamed-chunk-29-1.png)<!-- -->
