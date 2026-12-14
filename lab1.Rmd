@@ -1,0 +1,46 @@
+---
+title: "lab 1"
+author: "Simon Acevedo"
+date: "2026-09-10"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+how_many_rolls <- 20
+sim_rolls <- sample(1:6, how_many_rolls, replace = TRUE)
+sim_rolls
+```
+
+```{r}
+# for first time
+lots_of_sim_rolls <- sample(1:6,how_many_rolls, replace = TRUE)
+
+# do 49 more simulations
+for (indx in 1:100) {
+  sim_rolls <- sample(1:6,how_many_rolls, replace = TRUE)
+  lots_of_sim_rolls <- data.frame(lots_of_sim_rolls,sim_rolls)
+}
+lots_of_sim_rolls
+colMeans(lots_of_sim_rolls)
+```
+```{r}
+mean(colMeans(lots_of_sim_rolls))
+```
+
+
+```{r}
+max(colMeans(lots_of_sim_rolls))
+```
+
+```{r}
+sd(colMeans(lots_of_sim_rolls))
+```
+
+So our, way to test this is that we will say that if the mean value is 2 standard deviationas above the mean value of our simulation of 100 rolls, it is unfair. This gives us a 95.5% confidence level. Our dice was unfair as it was more then 3 standard deviations above the mean.
+
+
+##To do: Calculate the p value and import my data and see if its fair or not under this trial. 

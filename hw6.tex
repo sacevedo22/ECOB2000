@@ -1,0 +1,1286 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{248,248,248}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.94,0.16,0.16}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\BuiltInTok}[1]{#1}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.64,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\ImportTok}[1]{#1}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{float}
+\usepackage{tabularray}
+\usepackage[normalem]{ulem}
+\usepackage{graphicx}
+\usepackage{rotating}
+\UseTblrLibrary{siunitx}
+\NewTableCommand{\tinytableDefineColor}[3]{\definecolor{#1}{#2}{#3}}
+\newcommand{\tinytableTabularrayUnderline}[1]{\underline{#1}}
+\newcommand{\tinytableTabularrayStrikeout}[1]{\sout{#1}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  pdftitle={ECO B2000 HW\#6},
+  pdfauthor={Simon Acevedo},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{ECO B2000 HW\#6}
+\author{Simon Acevedo}
+\date{2026-10-16}
+
+\begin{document}
+\maketitle
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(ggplot2)}
+\FunctionTok{library}\NormalTok{(tidyverse)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## -- Attaching core tidyverse packages ------------------------ tidyverse 2.0.0 --
+## v dplyr     1.1.4     v readr     2.1.6
+## v forcats   1.0.1     v stringr   1.6.0
+## v lubridate 1.9.4     v tibble    3.3.1
+## v purrr     1.2.1     v tidyr     1.3.2
+## -- Conflicts ------------------------------------------ tidyverse_conflicts() --
+## x dplyr::filter() masks stats::filter()
+## x dplyr::lag()    masks stats::lag()
+## i Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(haven)}
+\FunctionTok{library}\NormalTok{(viridis)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Loading required package: viridisLite
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{load}\NormalTok{(}\StringTok{"acs2021\_recoded.RData"}\NormalTok{)}
+\FunctionTok{head}\NormalTok{(acs2021)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## # A tibble: 6 x 112
+##    YEAR SAMPLE         SERIAL CBSERIAL  HHWT CLUSTER REGION STATEFIP MET2013    
+##   <int> <int+lbl>       <dbl>    <dbl> <dbl>   <dbl> <fct>  <fct>    <int+lbl>  
+## 1  2021 202101 [2021 ~      1  2.02e12    13 2.02e12 East ~ Alabama  13820 [Bir~
+## 2  2021 202101 [2021 ~      2  2.02e12    51 2.02e12 East ~ Alabama  13820 [Bir~
+## 3  2021 202101 [2021 ~      3  2.02e12    17 2.02e12 East ~ Alabama  13820 [Bir~
+## 4  2021 202101 [2021 ~      4  2.02e12    61 2.02e12 East ~ Alabama      0 [Not~
+## 5  2021 202101 [2021 ~      5  2.02e12    15 2.02e12 East ~ Alabama      0 [Not~
+## 6  2021 202101 [2021 ~      6  2.02e12    46 2.02e12 East ~ Alabama  46220 [Tus~
+## # i 103 more variables: PUMA <dbl+lbl>, STRATA <dbl>, GQ <int+lbl>,
+## #   OWNERSHP <int+lbl>, OWNERSHPD <int+lbl>, MORTGAGE <int+lbl>,
+## #   OWNCOST <dbl+lbl>, RENT <int+lbl>, COSTELEC <dbl+lbl>, COSTGAS <dbl+lbl>,
+## #   COSTFUEL <dbl+lbl>, HHINCOME <dbl+lbl>, FOODSTMP <int+lbl>,
+## #   LINGISOL <int+lbl>, ROOMS <int+lbl>, BUILTYR2 <int+lbl>,
+## #   UNITSSTR <int+lbl>, FUELHEAT <int+lbl>, SSMC <int+lbl>, PERNUM <dbl>,
+## #   PERWT <dbl>, FAMSIZE <int+lbl>, NCHILD <int+lbl>, NCHLT5 <int+lbl>, ...
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{summary}\NormalTok{(acs2021)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##       YEAR          SAMPLE           SERIAL           CBSERIAL        
+##  Min.   :2021   Min.   :202101   Min.   :      1   Min.   :2.021e+12  
+##  1st Qu.:2021   1st Qu.:202101   1st Qu.: 349456   1st Qu.:2.021e+12  
+##  Median :2021   Median :202101   Median : 715274   Median :2.021e+12  
+##  Mean   :2021   Mean   :202101   Mean   : 717560   Mean   :2.021e+12  
+##  3rd Qu.:2021   3rd Qu.:202101   3rd Qu.:1085054   3rd Qu.:2.021e+12  
+##  Max.   :2021   Max.   :202101   Max.   :1440865   Max.   :2.021e+12  
+##                                                                       
+##       HHWT            CLUSTER                               REGION      
+##  Min.   :   1.00   Min.   :2.021e+12   South Atlantic Division :639864  
+##  1st Qu.:  48.00   1st Qu.:2.021e+12   Pacific Division        :528711  
+##  Median :  75.00   Median :2.021e+12   East North Central Div. :473935  
+##  Mean   :  99.46   Mean   :2.021e+12   Middle Atlantic Division:423008  
+##  3rd Qu.: 120.00   3rd Qu.:2.021e+12   West South Central Div. :372939  
+##  Max.   :2798.00   Max.   :2.021e+12   Mountain Division       :248912  
+##                                        (Other)                 :565230  
+##          STATEFIP          MET2013           PUMA           STRATA       
+##  California  : 386061   Min.   :    0   Min.   :  100   Min.   :  10001  
+##  Texas       : 261446   1st Qu.:    0   1st Qu.:  824   1st Qu.:  82408  
+##  Florida     : 202883   Median :26420   Median : 2103   Median : 210334  
+##  New York    : 200067   Mean   :22906   Mean   : 4665   Mean   : 466572  
+##  Pennsylvania: 129787   3rd Qu.:37860   3rd Qu.: 4103   3rd Qu.: 410308  
+##  Illinois    : 126623   Max.   :49740   Max.   :70301   Max.   :7030155  
+##  (Other)     :1945732                                                    
+##        GQ           OWNERSHP       OWNERSHPD        MORTGAGE    
+##  Min.   :1.000   Min.   :0.000   Min.   : 0.00   Min.   :0.000  
+##  1st Qu.:1.000   1st Qu.:1.000   1st Qu.:12.00   1st Qu.:0.000  
+##  Median :1.000   Median :1.000   Median :13.00   Median :1.000  
+##  Mean   :1.126   Mean   :1.196   Mean   :14.29   Mean   :1.579  
+##  3rd Qu.:1.000   3rd Qu.:1.000   3rd Qu.:13.00   3rd Qu.:3.000  
+##  Max.   :5.000   Max.   :2.000   Max.   :22.00   Max.   :4.000  
+##                                                                 
+##     OWNCOST           RENT           COSTELEC       COSTGAS        COSTFUEL   
+##  Min.   :    4   Min.   :   0.0   Min.   :   0   Min.   :   0   Min.   :   0  
+##  1st Qu.:  889   1st Qu.:   0.0   1st Qu.:1080   1st Qu.: 600   1st Qu.:9993  
+##  Median : 1903   Median :   0.0   Median :1800   Median :1800   Median :9993  
+##  Mean   :30541   Mean   : 286.7   Mean   :2248   Mean   :4816   Mean   :8797  
+##  3rd Qu.:99999   3rd Qu.:   0.0   3rd Qu.:2760   3rd Qu.:9993   3rd Qu.:9993  
+##  Max.   :99999   Max.   :7500.0   Max.   :9997   Max.   :9997   Max.   :9997  
+##                                                                               
+##     HHINCOME          FOODSTMP       LINGISOL          ROOMS       
+##  Min.   : -17000   Min.   :1.00   Min.   :0.0000   Min.   : 0.000  
+##  1st Qu.:  45000   1st Qu.:1.00   1st Qu.:1.0000   1st Qu.: 5.000  
+##  Median :  83700   Median :1.00   Median :1.0000   Median : 6.000  
+##  Mean   : 113823   Mean   :1.13   Mean   :0.9824   Mean   : 6.225  
+##  3rd Qu.: 141000   3rd Qu.:1.00   3rd Qu.:1.0000   3rd Qu.: 8.000  
+##  Max.   :2508000   Max.   :2.00   Max.   :2.0000   Max.   :20.000  
+##  NA's   :159855                                                    
+##     BUILTYR2        UNITSSTR         FUELHEAT          SSMC        
+##  Min.   : 0.00   Min.   : 0.000   Min.   :0.000   Min.   :0.00000  
+##  1st Qu.: 3.00   1st Qu.: 3.000   1st Qu.:2.000   1st Qu.:0.00000  
+##  Median : 5.00   Median : 3.000   Median :2.000   Median :0.00000  
+##  Mean   : 5.71   Mean   : 3.486   Mean   :2.956   Mean   :0.01143  
+##  3rd Qu.: 7.00   3rd Qu.: 3.000   3rd Qu.:4.000   3rd Qu.:0.00000  
+##  Max.   :26.00   Max.   :10.000   Max.   :9.000   Max.   :2.00000  
+##                                                                    
+##      PERNUM           PERWT         FAMSIZE           NCHILD      
+##  Min.   : 1.000   Min.   :   1   Min.   : 1.000   Min.   :0.0000  
+##  1st Qu.: 1.000   1st Qu.:  49   1st Qu.: 2.000   1st Qu.:0.0000  
+##  Median : 2.000   Median :  76   Median : 3.000   Median :0.0000  
+##  Mean   : 2.066   Mean   : 102   Mean   : 3.017   Mean   :0.4766  
+##  3rd Qu.: 3.000   3rd Qu.: 124   3rd Qu.: 4.000   3rd Qu.:1.0000  
+##  Max.   :20.000   Max.   :3223   Max.   :20.000   Max.   :9.0000  
+##                                                                   
+##      NCHLT5            RELATE          RELATED           SEX         
+##  Min.   :0.00000   Min.   : 1.000   Min.   : 101.0   Male  :1597664  
+##  1st Qu.:0.00000   1st Qu.: 1.000   1st Qu.: 101.0   Female:1654935  
+##  Median :0.00000   Median : 2.000   Median : 201.0                   
+##  Mean   :0.08138   Mean   : 3.167   Mean   : 320.7                   
+##  3rd Qu.:0.00000   3rd Qu.: 3.000   3rd Qu.: 301.0                   
+##  Max.   :9.00000   Max.   :13.000   Max.   :1301.0                   
+##                                                                      
+##       AGE            MARST            RACE           RACED      
+##  Min.   : 0.00   Min.   :1.000   Min.   :1.000   Min.   :100.0  
+##  1st Qu.:22.00   1st Qu.:1.000   1st Qu.:1.000   1st Qu.:100.0  
+##  Median :43.00   Median :4.000   Median :1.000   Median :100.0  
+##  Mean   :42.62   Mean   :3.611   Mean   :2.532   Mean   :257.4  
+##  3rd Qu.:62.00   3rd Qu.:6.000   3rd Qu.:2.000   3rd Qu.:200.0  
+##  Max.   :96.00   Max.   :6.000   Max.   :9.000   Max.   :990.0  
+##                                                                 
+##      HISPAN          HISPAND                 BPL         
+##  Min.   :0.0000   Min.   :  0.00   California  : 288693  
+##  1st Qu.:0.0000   1st Qu.:  0.00   New York    : 216161  
+##  Median :0.0000   Median :  0.00   Texas       : 192240  
+##  Mean   :0.3033   Mean   : 32.05   Pennsylvania: 144223  
+##  3rd Qu.:0.0000   3rd Qu.:  0.00   Illinois    : 138546  
+##  Max.   :4.0000   Max.   :498.00   Ohio        : 131184  
+##                                    (Other)     :2141552  
+##            BPLD                             ANCESTR1      
+##  California  : 288693   Not Reported            : 690239  
+##  New York    : 216161   German                  : 335804  
+##  Texas       : 192240   English                 : 257914  
+##  Pennsylvania: 144223   Irish, various subheads,: 211409  
+##  Illinois    : 138546   African-American        : 168422  
+##  Ohio        : 131184   Mexican                 : 162065  
+##  (Other)     :2141552   (Other)                 :1426746  
+##                                    ANCESTR1D               ANCESTR2      
+##  Not Reported                           : 690239   Not Reported:2432916  
+##  German (1990-2000, ACS/PRCS)           : 333022   Irish       : 145127  
+##  English                                : 257914   German      : 131177  
+##  Irish                                  : 199061   English     : 106111  
+##  African-American (1990-2000, ACS, PRCS): 168422   Italian     :  40333  
+##  United States                          : 157641   Polish      :  31641  
+##  (Other)                                :1446300   (Other)     : 365294  
+##                           ANCESTR2D          CITIZEN          YRSUSA1      
+##  Not Reported                  :2432916   Min.   :0.0000   Min.   : 0.000  
+##  Irish                         : 134839   1st Qu.:0.0000   1st Qu.: 0.000  
+##  German (1990-2000, ACS, PRCS) : 130412   Median :0.0000   Median : 0.000  
+##  English                       : 106111   Mean   :0.3088   Mean   : 3.464  
+##  Italian (1990-2000, ACS, PRCS):  40333   3rd Qu.:0.0000   3rd Qu.: 0.000  
+##  Polish                        :  31641   Max.   :3.0000   Max.   :87.000  
+##  (Other)                       : 376347                                    
+##     HCOVANY         HCOVPRIV                   SCHOOL       
+##  Min.   :1.000   Min.   :1.000   N/A              :  88108  
+##  1st Qu.:2.000   1st Qu.:1.000   No, not in school:2450991  
+##  Median :2.000   Median :2.000   Yes, in school   : 713500  
+##  Mean   :1.922   Mean   :1.677   Unknown          :      0  
+##  3rd Qu.:2.000   3rd Qu.:2.000   Missing          :      0  
+##  Max.   :2.000   Max.   :2.000                              
+##                                                             
+##                         EDUC       
+##  Grade 12                 :964051  
+##  4 years of college       :525248  
+##  1 year of college        :362550  
+##  5+ years of college      :342375  
+##  Nursery school to grade 4:225731  
+##  2 years of college       :220248  
+##  (Other)                  :612396  
+##                                           EDUCD        
+##  Regular high school diploma                 : 617469  
+##  Bachelor's degree                           : 525248  
+##  1 or more years of college credit, no degree: 362550  
+##  Master's degree                             : 243133  
+##  Associate's degree, type not specified      : 220248  
+##  Some college, but less than 1 year          : 188318  
+##  (Other)                                     :1095633  
+##                                      DEGFIELD      
+##  N/A                                     :2384976  
+##  Business                                : 167281  
+##  Education Administration and Teaching   : 107493  
+##  Engineering                             :  69432  
+##  Medical and Health Sciences and Services:  66738  
+##  Social Sciences                         :  64148  
+##  (Other)                                 : 392531  
+##                                   DEGFIELDD      
+##  N/A                                   :2384976  
+##  Business Management and Administration:  49050  
+##  Psychology                            :  39578  
+##  General Business                      :  36808  
+##  Nursing                               :  36677  
+##  General Education                     :  33051  
+##  (Other)                               : 672459  
+##                                     DEGFIELD2      
+##  N/A                                     :3156161  
+##  Business                                :  16598  
+##  Social Sciences                         :  10997  
+##  Education Administration and Teaching   :   8818  
+##  Medical and Health Sciences and Services:   5619  
+##  Communications                          :   5262  
+##  (Other)                                 :  49144  
+##                                                            DEGFIELD2D     
+##  N/A                                                            :3156161  
+##  Psychology                                                     :   4151  
+##  Business Management and Administration                         :   3605  
+##  Political Science and Government                               :   3247  
+##  Accounting                                                     :   3164  
+##  French, German, Latin and Other Common Foreign Language Studies:   3053  
+##  (Other)                                                        :  79218  
+##     EMPSTAT         EMPSTATD        LABFORCE    
+##  Min.   :0.000   Min.   : 0.00   Min.   :0.000  
+##  1st Qu.:1.000   1st Qu.:10.00   1st Qu.:1.000  
+##  Median :1.000   Median :10.00   Median :1.000  
+##  Mean   :1.554   Mean   :15.58   Mean   :1.315  
+##  3rd Qu.:3.000   3rd Qu.:30.00   3rd Qu.:2.000  
+##  Max.   :3.000   Max.   :30.00   Max.   :2.000  
+##                                                 
+##                                      OCC         
+##  Driver/sales workers and truck drivers:  43036  
+##  Cashiers                              :  42238  
+##  Registered nurses                     :  39136  
+##  Retail salespersons                   :  38706  
+##  Elementary and middle school teachers :  37831  
+##  (Other)                               :1408544  
+##  NA's                                  :1643108  
+##                                                                                                                           IND         
+##  Construction (the cleaning of buildings and dwellings is incidental during construction and immediately after construction): 123645  
+##  Elementary and secondary schools                                                                                           : 121439  
+##  Restaurants and other food services                                                                                        : 108882  
+##  General medical and surgical hospitals, and specialty (except psychiatric and substance abuse) hospitals                   :  80528  
+##  Colleges, universities, and professional schools, including junior colleges                                                :  57510  
+##  (Other)                                                                                                                    :1434157  
+##  NA's                                                                                                                       :1326438  
+##     WKSWORK2        UHRSWORK         INCTOT           FTOTINC       
+##  Min.   :0.000   Min.   : 0.00   Min.   : -11100   Min.   : -17000  
+##  1st Qu.:0.000   1st Qu.: 0.00   1st Qu.:   9000   1st Qu.:  39000  
+##  Median :1.000   Median : 4.00   Median :  28000   Median :  76800  
+##  Mean   :2.549   Mean   :19.12   Mean   :  46296   Mean   : 107227  
+##  3rd Qu.:6.000   3rd Qu.:40.00   3rd Qu.:  59000   3rd Qu.: 134500  
+##  Max.   :6.000   Max.   :99.00   Max.   :1604700   Max.   :2508000  
+##                                  NA's   :510878    NA's   :163874   
+##     INCWAGE          POVERTY         MIGRATE1       MIGRATE1D    
+##  Min.   :     0   Min.   :  0.0   Min.   :0.000   Min.   : 0.00  
+##  1st Qu.:     0   1st Qu.:168.0   1st Qu.:1.000   1st Qu.:10.00  
+##  Median :  7000   Median :341.0   Median :1.000   Median :10.00  
+##  Mean   : 32704   Mean   :316.9   Mean   :1.142   Mean   :11.76  
+##  3rd Qu.: 45800   3rd Qu.:501.0   3rd Qu.:1.000   3rd Qu.:10.00  
+##  Max.   :787000   Max.   :501.0   Max.   :4.000   Max.   :40.00  
+##  NA's   :549819                                                  
+##     MIGPLAC1          VETSTAT          VETSTATD         TRANWORK    
+##  Min.   :  0.000   Min.   :0.0000   Min.   : 0.000   Min.   : 0.00  
+##  1st Qu.:  0.000   1st Qu.:1.0000   1st Qu.:11.000   1st Qu.: 0.00  
+##  Median :  0.000   Median :1.0000   Median :11.000   Median : 0.00  
+##  Mean   :  4.929   Mean   :0.8768   Mean   : 9.554   Mean   :11.42  
+##  3rd Qu.:  0.000   3rd Qu.:1.0000   3rd Qu.:11.000   3rd Qu.:10.00  
+##  Max.   :900.000   Max.   :2.0000   Max.   :20.000   Max.   :80.00  
+##                                                                     
+##     TRANTIME          DEPARTS           female         educ_nohs     
+##  Min.   :  0.000   Min.   :   0.0   Min.   :0.0000   Min.   :0.0000  
+##  1st Qu.:  0.000   1st Qu.:   0.0   1st Qu.:0.0000   1st Qu.:0.0000  
+##  Median :  0.000   Median :   0.0   Median :1.0000   Median :0.0000  
+##  Mean   :  9.284   Mean   : 297.8   Mean   :0.5088   Mean   :0.2577  
+##  3rd Qu.: 15.000   3rd Qu.: 647.0   3rd Qu.:1.0000   3rd Qu.:1.0000  
+##  Max.   :163.000   Max.   :2345.0   Max.   :1.0000   Max.   :1.0000  
+##                                                                      
+##     educ_hs       educ_somecoll     educ_college     educ_advdeg    
+##  Min.   :0.0000   Min.   :0.0000   Min.   :0.0000   Min.   :0.0000  
+##  1st Qu.:0.0000   1st Qu.:0.0000   1st Qu.:0.0000   1st Qu.:0.0000  
+##  Median :0.0000   Median :0.0000   Median :0.0000   Median :0.0000  
+##  Mean   :0.2964   Mean   :0.1792   Mean   :0.1615   Mean   :0.1053  
+##  3rd Qu.:1.0000   3rd Qu.:0.0000   3rd Qu.:0.0000   3rd Qu.:0.0000  
+##  Max.   :1.0000   Max.   :1.0000   Max.   :1.0000   Max.   :1.0000  
+##                                                                     
+##     Hispanic         Hisp_Mex          Hisp_PR          Hisp_Cuban      
+##  Min.   :0.0000   Min.   :0.00000   Min.   :0.00000   Min.   :0.000000  
+##  1st Qu.:0.0000   1st Qu.:0.00000   1st Qu.:0.00000   1st Qu.:0.000000  
+##  Median :0.0000   Median :0.00000   Median :0.00000   Median :0.000000  
+##  Mean   :0.1527   Mean   :0.09141   Mean   :0.01355   Mean   :0.006329  
+##  3rd Qu.:0.0000   3rd Qu.:0.00000   3rd Qu.:0.00000   3rd Qu.:0.000000  
+##  Max.   :1.0000   Max.   :1.00000   Max.   :1.00000   Max.   :1.000000  
+##                                                                         
+##    Hisp_DomR            white            AfAm           Amindian      
+##  Min.   :0.000000   Min.   :0.000   Min.   :0.0000   Min.   :0.00000  
+##  1st Qu.:0.000000   1st Qu.:0.000   1st Qu.:0.0000   1st Qu.:0.00000  
+##  Median :0.000000   Median :1.000   Median :0.0000   Median :0.00000  
+##  Mean   :0.004883   Mean   :0.663   Mean   :0.0933   Mean   :0.01223  
+##  3rd Qu.:0.000000   3rd Qu.:1.000   3rd Qu.:0.0000   3rd Qu.:0.00000  
+##  Max.   :1.000000   Max.   :1.000   Max.   :1.0000   Max.   :1.00000  
+##                                                                       
+##      Asian           race_oth         Married         divwidsep     
+##  Min.   :0.0000   Min.   :0.0000   Min.   :0.0000   Min.   :0.0000  
+##  1st Qu.:0.0000   1st Qu.:0.0000   1st Qu.:0.0000   1st Qu.:0.0000  
+##  Median :0.0000   Median :0.0000   Median :0.0000   Median :0.0000  
+##  Mean   :0.0621   Mean   :0.2139   Mean   :0.4271   Mean   :0.1572  
+##  3rd Qu.:0.0000   3rd Qu.:0.0000   3rd Qu.:1.0000   3rd Qu.:0.0000  
+##  Max.   :1.0000   Max.   :1.0000   Max.   :1.0000   Max.   :1.0000  
+##                                                                     
+##    unmarried         veteran        has_AnyHealthIns has_PvtHealthIns
+##  Min.   :0.0000   Min.   :0.00000   Min.   :0.0000   Min.   :0.0000  
+##  1st Qu.:0.0000   1st Qu.:0.00000   1st Qu.:1.0000   1st Qu.:0.0000  
+##  Median :0.0000   Median :0.00000   Median :1.0000   Median :1.0000  
+##  Mean   :0.4157   Mean   :0.05795   Mean   :0.9222   Mean   :0.6768  
+##  3rd Qu.:1.0000   3rd Qu.:0.00000   3rd Qu.:1.0000   3rd Qu.:1.0000  
+##  Max.   :1.0000   Max.   :1.00000   Max.   :1.0000   Max.   :1.0000  
+##                                                                      
+##   Commute_car      Commute_bus       Commute_subway    Commute_rail      
+##  Min.   :0.0000   Min.   :0.000000   Min.   :0.0000   Min.   :0.0000000  
+##  1st Qu.:0.0000   1st Qu.:0.000000   1st Qu.:0.0000   1st Qu.:0.0000000  
+##  Median :0.0000   Median :0.000000   Median :0.0000   Median :0.0000000  
+##  Mean   :0.3346   Mean   :0.004798   Mean   :0.0037   Mean   :0.0008774  
+##  3rd Qu.:1.0000   3rd Qu.:0.000000   3rd Qu.:0.0000   3rd Qu.:0.0000000  
+##  Max.   :1.0000   Max.   :1.000000   Max.   :1.0000   Max.   :1.0000000  
+##                                                                          
+##  Commute_other         WFH         below_povertyline below_150poverty
+##  Min.   :0.0000   Min.   :0.0000   Min.   :0.0000    Min.   :0.000   
+##  1st Qu.:0.0000   1st Qu.:0.0000   1st Qu.:0.0000    1st Qu.:0.000   
+##  Median :0.0000   Median :0.0000   Median :0.0000    Median :0.000   
+##  Mean   :0.0231   Mean   :0.0827   Mean   :0.1117    Mean   :0.182   
+##  3rd Qu.:0.0000   3rd Qu.:0.0000   3rd Qu.:0.0000    3rd Qu.:0.000   
+##  Max.   :1.0000   Max.   :1.0000   Max.   :1.0000    Max.   :1.000   
+##                                                                      
+##  below_200poverty   foodstamps                      born_in_USstate   
+##  Min.   :0.0000   Min.   :0.0000   not born in US state     : 448710  
+##  1st Qu.:0.0000   1st Qu.:0.0000   born in a state in the US:2803889  
+##  Median :0.0000   Median :0.0000                                      
+##  Mean   :0.2547   Mean   :0.1298                                      
+##  3rd Qu.:1.0000   3rd Qu.:0.0000                                      
+##  Max.   :1.0000   Max.   :1.0000                                      
+##                                                                       
+##  live_same_state_born
+##  Min.   :0.0000      
+##  1st Qu.:0.0000      
+##  Median :1.0000      
+##  Mean   :0.5784      
+##  3rd Qu.:1.0000      
+##  Max.   :1.0000      
+## 
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{set.seed}\NormalTok{(}\DecValTok{12345}\NormalTok{)}
+\NormalTok{NN\_obs }\OtherTok{\textless{}{-}} \FunctionTok{length}\NormalTok{(acs2021}\SpecialCharTok{$}\NormalTok{AGE)}
+\NormalTok{select1 }\OtherTok{\textless{}{-}}\NormalTok{ (}\FunctionTok{runif}\NormalTok{(NN\_obs) }\SpecialCharTok{\textless{}} \FloatTok{0.50}\NormalTok{)}
+\NormalTok{smaller\_data }\OtherTok{\textless{}{-}} \FunctionTok{subset}\NormalTok{(acs2021,select1)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{acs\_coll }\OtherTok{\textless{}{-}}\NormalTok{ acs2021 }\SpecialCharTok{\%\textgreater{}\%} \FunctionTok{filter}\NormalTok{(DEGFIELD }\SpecialCharTok{!=} \StringTok{"N/A"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{acs\_subgroup }\OtherTok{\textless{}{-}}\NormalTok{ acs2021 }\SpecialCharTok{\%\textgreater{}\%} \FunctionTok{filter}\NormalTok{((AGE }\SpecialCharTok{\textgreater{}=} \DecValTok{25}\NormalTok{) }\SpecialCharTok{\&}\NormalTok{ (AGE }\SpecialCharTok{\textless{}=} \DecValTok{55}\NormalTok{) }\SpecialCharTok{\&} 
+\NormalTok{                                     (LABFORCE }\SpecialCharTok{==} \DecValTok{2}\NormalTok{) }\SpecialCharTok{\&} 
+\NormalTok{                                     (WKSWORK2 }\SpecialCharTok{\textgreater{}} \DecValTok{4}\NormalTok{) }\SpecialCharTok{\&} 
+\NormalTok{                                     (UHRSWORK }\SpecialCharTok{\textgreater{}=} \DecValTok{35}\NormalTok{) }\SpecialCharTok{\&}
+\NormalTok{                                     (Hispanic }\SpecialCharTok{==} \DecValTok{1}\NormalTok{) }\SpecialCharTok{\&} 
+\NormalTok{                                     (female }\SpecialCharTok{==} \DecValTok{1}\NormalTok{) }\SpecialCharTok{\&} 
+\NormalTok{                                     ((educ\_college }\SpecialCharTok{==} \DecValTok{1}\NormalTok{) }\SpecialCharTok{|}\NormalTok{ (educ\_advdeg }\SpecialCharTok{==} \DecValTok{1}\NormalTok{)))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{compare\_fields }\OtherTok{\textless{}{-}}\NormalTok{ (   (acs2021}\SpecialCharTok{$}\NormalTok{DEGFIELDD }\SpecialCharTok{==} \StringTok{"Civil Engineering"}\NormalTok{) }\SpecialCharTok{|}
+\NormalTok{                  (acs2021}\SpecialCharTok{$}\NormalTok{DEGFIELDD }\SpecialCharTok{==} \StringTok{"Electrical Engineering"}\NormalTok{) }\SpecialCharTok{|}
+\NormalTok{                  (acs2021}\SpecialCharTok{$}\NormalTok{DEGFIELDD }\SpecialCharTok{==} \StringTok{"Mechanical Engineering"}\NormalTok{) }\SpecialCharTok{|}
+\NormalTok{                  (acs2021}\SpecialCharTok{$}\NormalTok{DEGFIELDD }\SpecialCharTok{==} \StringTok{"Computer Science"}\NormalTok{) }\SpecialCharTok{|} 
+\NormalTok{                  (acs2021}\SpecialCharTok{$}\NormalTok{DEGFIELDD }\SpecialCharTok{==} \StringTok{"Psychology"}\NormalTok{) }\SpecialCharTok{|}
+\NormalTok{                  (acs2021}\SpecialCharTok{$}\NormalTok{DEGFIELDD }\SpecialCharTok{==} \StringTok{"Political Science and Government"}\NormalTok{) }\SpecialCharTok{|}
+\NormalTok{                  (acs2021}\SpecialCharTok{$}\NormalTok{DEGFIELDD }\SpecialCharTok{==} \StringTok{"Economics"}\NormalTok{) }\SpecialCharTok{|}
+\NormalTok{                  (acs2021}\SpecialCharTok{$}\NormalTok{EDUC }\SpecialCharTok{==} \StringTok{"Grade 12"}\NormalTok{)  )}
+
+\NormalTok{acs\_compare\_f }\OtherTok{\textless{}{-}}\NormalTok{ acs2021 }\SpecialCharTok{\%\textgreater{}\%} \FunctionTok{filter}\NormalTok{((compare\_fields }\SpecialCharTok{\&}\NormalTok{ (AGE }\SpecialCharTok{\textgreater{}=} \DecValTok{25}\NormalTok{) }\SpecialCharTok{\&}\NormalTok{ (AGE }\SpecialCharTok{\textless{}=} \DecValTok{65}\NormalTok{)) )}
+
+\NormalTok{acs\_compare\_f}\SpecialCharTok{$}\NormalTok{DEGFIELDD }\OtherTok{\textless{}{-}} \FunctionTok{fct\_drop}\NormalTok{(acs\_compare\_f}\SpecialCharTok{$}\NormalTok{DEGFIELDD)}
+
+
+\NormalTok{acs\_compare\_f}\SpecialCharTok{$}\NormalTok{degree\_recode }\OtherTok{\textless{}{-}} \FunctionTok{recode\_factor}\NormalTok{(acs\_compare\_f}\SpecialCharTok{$}\NormalTok{DEGFIELDD, }
+                                            \StringTok{"Economics"} \OtherTok{=} \StringTok{"Econ"}\NormalTok{,}
+                                            \StringTok{"Civil Engineering"} \OtherTok{=} \StringTok{"Engr"}\NormalTok{,}
+                                            \StringTok{"Electrical Engineering"} \OtherTok{=} \StringTok{"Engr"}\NormalTok{,}
+                                            \StringTok{"Mechanical Engineering"} \OtherTok{=} \StringTok{"Engr"}\NormalTok{,}
+                                            \StringTok{"Computer Science"} \OtherTok{=} \StringTok{"CS"}\NormalTok{,}
+                                            \StringTok{"Political Science and Government"} \OtherTok{=} \StringTok{"PoliSci"}\NormalTok{,}
+                                            \StringTok{"Psychology"} \OtherTok{=} \StringTok{"Psych"}\NormalTok{,}
+                                            \AttributeTok{.default =} \StringTok{"HS"}\NormalTok{)}
+
+
+\NormalTok{p\_age\_income }\OtherTok{\textless{}{-}} \FunctionTok{ggplot}\NormalTok{(}\AttributeTok{data =}\NormalTok{ acs\_compare\_f,}
+                       \AttributeTok{mapping =} \FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ AGE,}
+                                     \AttributeTok{y =}\NormalTok{ INCWAGE,}
+                                     \AttributeTok{color =}\NormalTok{ degree\_recode,}
+                                     \AttributeTok{fill =}\NormalTok{ degree\_recode))}
+
+\NormalTok{p\_age\_income }\SpecialCharTok{+} \FunctionTok{geom\_smooth}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{color=}\NormalTok{degree\_recode, }\AttributeTok{fill=}\NormalTok{degree\_recode)) }\SpecialCharTok{+} 
+  \FunctionTok{scale\_color\_viridis\_d}\NormalTok{(}\AttributeTok{option =} \StringTok{"inferno"}\NormalTok{, }\AttributeTok{end =} \FloatTok{0.85}\NormalTok{) }\SpecialCharTok{+} 
+  \FunctionTok{scale\_fill\_viridis\_d}\NormalTok{(}\AttributeTok{option =} \StringTok{"inferno"}\NormalTok{, }\AttributeTok{end =} \FloatTok{0.65}\NormalTok{) }\SpecialCharTok{+} 
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{x =} \StringTok{"Age"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Income"}\NormalTok{,}\AttributeTok{color =} \StringTok{"field"}\NormalTok{) }\SpecialCharTok{+} \FunctionTok{guides}\NormalTok{(}\AttributeTok{fill =} \StringTok{"none"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## `geom_smooth()` using method = 'gam' and formula = 'y ~ s(x, bs = "cs")'
+\end{verbatim}
+
+\pandocbounded{\includegraphics[keepaspectratio]{hw6_files/figure-latex/unnamed-chunk-7-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{acs\_compare\_f}\SpecialCharTok{$}\NormalTok{age\_range }\OtherTok{\textless{}{-}} \FunctionTok{cut}\NormalTok{(acs\_compare\_f}\SpecialCharTok{$}\NormalTok{AGE, }\AttributeTok{breaks =} \FunctionTok{c}\NormalTok{(}\FloatTok{20.5}\NormalTok{, }\FloatTok{30.5}\NormalTok{, }\FloatTok{40.5}\NormalTok{, }\FloatTok{50.5}\NormalTok{, }\FloatTok{60.5}\NormalTok{, }\FloatTok{70.5}\NormalTok{) )}
+\FunctionTok{levels}\NormalTok{(acs\_compare\_f}\SpecialCharTok{$}\NormalTok{age\_range) }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(}\StringTok{"20s"}\NormalTok{,}\StringTok{"30s"}\NormalTok{,}\StringTok{"40s"}\NormalTok{,}\StringTok{"50s"}\NormalTok{,}\StringTok{"60s"}\NormalTok{)}
+
+\NormalTok{inc\_by\_agerange\_degree }\OtherTok{\textless{}{-}}\NormalTok{ acs\_compare\_f }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{group\_by}\NormalTok{(age\_range,degree\_recode) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{summarize}\NormalTok{(}
+    \AttributeTok{avg =} \FunctionTok{mean}\NormalTok{(INCWAGE, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{),}
+    \AttributeTok{stdev =} \FunctionTok{sd}\NormalTok{(INCWAGE, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{), }
+    \AttributeTok{n\_obs =} \FunctionTok{n}\NormalTok{()}
+\NormalTok{  ) }
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## `summarise()` has grouped output by 'age_range'. You can override using the
+## `.groups` argument.
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(knitr)}
+\FunctionTok{kable}\NormalTok{(inc\_by\_agerange\_degree)}
+\end{Highlighting}
+\end{Shaded}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llrrr@{}}
+\toprule\noalign{}
+age\_range & degree\_recode & avg & stdev & n\_obs \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+20s & Econ & 71330.63 & 74062.60 & 1808 \\
+20s & Engr & 72726.70 & 54866.79 & 4082 \\
+20s & CS & 86746.62 & 85766.60 & 2540 \\
+20s & PoliSci & 54824.83 & 52575.04 & 1893 \\
+20s & Psych & 41470.36 & 39160.37 & 5060 \\
+20s & HS & 22818.19 & 27917.96 & 74138 \\
+30s & Econ & 120379.86 & 132945.48 & 3335 \\
+30s & Engr & 110551.82 & 94923.07 & 6801 \\
+30s & CS & 116824.54 & 115644.11 & 4217 \\
+30s & PoliSci & 95798.22 & 102980.10 & 4061 \\
+30s & Psych & 60585.54 & 66531.71 & 8819 \\
+30s & HS & 27354.03 & 35655.97 & 116724 \\
+40s & Econ & 142798.58 & 161054.29 & 2896 \\
+40s & Engr & 137051.93 & 118259.47 & 6253 \\
+40s & CS & 131617.05 & 119774.09 & 3938 \\
+40s & PoliSci & 116496.61 & 134180.42 & 3319 \\
+40s & Psych & 74388.15 & 90224.86 & 7439 \\
+40s & HS & 31919.31 & 41684.09 & 115660 \\
+50s & Econ & 129296.01 & 160290.18 & 3425 \\
+50s & Engr & 127941.40 & 119135.36 & 7360 \\
+50s & CS & 111943.13 & 114510.48 & 3558 \\
+50s & PoliSci & 109087.66 & 134343.54 & 3418 \\
+50s & Psych & 69580.88 & 92546.94 & 5941 \\
+50s & HS & 30904.44 & 42703.38 & 159402 \\
+60s & Econ & 92382.51 & 138799.13 & 1511 \\
+60s & Engr & 85242.38 & 105714.16 & 3547 \\
+60s & CS & 67753.42 & 86764.30 & 1250 \\
+60s & PoliSci & 83409.06 & 132463.22 & 1551 \\
+60s & Psych & 47597.48 & 82265.20 & 2620 \\
+60s & HS & 21135.95 & 38484.03 & 95588 \\
+\end{longtable}
+}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{attach}\NormalTok{(acs2021)}
+\NormalTok{model\_v1 }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(INCWAGE }\SpecialCharTok{\textasciitilde{}}\NormalTok{ AGE)}
+\FunctionTok{detach}\NormalTok{()}
+
+\NormalTok{model\_v2 }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(acs2021}\SpecialCharTok{$}\NormalTok{INCWAGE }\SpecialCharTok{\textasciitilde{}}\NormalTok{ acs2021}\SpecialCharTok{$}\NormalTok{AGE)}
+
+\NormalTok{model\_v3 }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(INCWAGE }\SpecialCharTok{\textasciitilde{}}\NormalTok{ AGE, }\AttributeTok{data =}\NormalTok{ acs2021)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{summary}\NormalTok{(model\_v3)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Call:
+## lm(formula = INCWAGE ~ AGE, data = acs2021)
+## 
+## Residuals:
+##    Min     1Q Median     3Q    Max 
+## -41911 -29607 -23318  11917 760948 
+## 
+## Coefficients:
+##              Estimate Std. Error t value Pr(>|t|)    
+## (Intercept) 46286.256    100.408   461.0   <2e-16 ***
+## AGE          -273.432      1.879  -145.5   <2e-16 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## Residual standard error: 60810 on 2702778 degrees of freedom
+##   (549819 observations deleted due to missingness)
+## Multiple R-squared:  0.007772,   Adjusted R-squared:  0.007772 
+## F-statistic: 2.117e+04 on 1 and 2702778 DF,  p-value: < 2.2e-16
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(lmtest)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Loading required package: zoo
+\end{verbatim}
+
+\begin{verbatim}
+## 
+## Attaching package: 'zoo'
+\end{verbatim}
+
+\begin{verbatim}
+## The following objects are masked from 'package:base':
+## 
+##     as.Date, as.Date.numeric
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(sandwich)}
+\FunctionTok{coeftest}\NormalTok{(model\_v3, }\AttributeTok{vcov =}\NormalTok{ vcovHC)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## t test of coefficients:
+## 
+##               Estimate Std. Error t value  Pr(>|t|)    
+## (Intercept) 46286.2562    75.1805  615.67 < 2.2e-16 ***
+## AGE          -273.4320     1.3004 -210.27 < 2.2e-16 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(modelsummary)}
+\FunctionTok{modelsummary}\NormalTok{(}
+\NormalTok{  model\_v3,}
+  \AttributeTok{vcov =} \StringTok{"HC1"}\NormalTok{,}
+  \AttributeTok{statistic =} \StringTok{"(\{std.error\})"}\NormalTok{,}
+  \AttributeTok{stars =} \ConstantTok{TRUE}\NormalTok{,}
+  \AttributeTok{title =} \StringTok{"Regression of Income on Age"}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{table}
+\centering
+\begin{talltblr}[         %% tabularray outer open
+caption={Regression of Income on Age},
+note{}={+ p \num{< 0.1}, * p \num{< 0.05}, ** p \num{< 0.01}, *** p \num{< 0.001}},
+]                     %% tabularray outer close
+{                     %% tabularray inner open
+colspec={Q[]Q[]},
+hline{2}={1-2}{solid, black, 0.05em},
+hline{6}={1-2}{solid, black, 0.05em},
+hline{1}={1-2}{solid, black, 0.08em},
+hline{15}={1-2}{solid, black, 0.08em},
+column{2}={}{halign=c},
+column{1}={}{halign=l},
+}                     %% tabularray inner close
+& (1) \\
+(Intercept) & \num{46286.256}*** \\
+& (\num{75.181}) \\
+AGE & \num{-273.432}*** \\
+& (\num{1.300}) \\
+Num.Obs. & \num{2702780} \\
+R2 & \num{0.008} \\
+R2 Adj. & \num{0.008} \\
+AIC & \num{67214942.0} \\
+BIC & \num{67214980.4} \\
+Log.Lik. & \num{-33607468.006} \\
+F & \num{44215.071} \\
+RMSE & \num{60807.54} \\
+Std.Errors & HC1 \\
+\end{talltblr}
+\end{table}
+
+\subsection{Regression Models I ran.}\label{regression-models-i-ran.}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{model\_age2 }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(}
+\NormalTok{  INCWAGE }\SpecialCharTok{\textasciitilde{}}\NormalTok{ AGE }\SpecialCharTok{+} \FunctionTok{I}\NormalTok{(AGE}\SpecialCharTok{\^{}}\DecValTok{2}\NormalTok{) }\SpecialCharTok{+}
+\NormalTok{    female }\SpecialCharTok{+}\NormalTok{ Hispanic }\SpecialCharTok{+}
+\NormalTok{    educ\_nohs }\SpecialCharTok{+}\NormalTok{ educ\_hs }\SpecialCharTok{+}\NormalTok{ educ\_somecoll }\SpecialCharTok{+}
+\NormalTok{    educ\_college,}
+  \AttributeTok{data =}\NormalTok{ acs2021}
+\NormalTok{)}
+
+\FunctionTok{summary}\NormalTok{(model\_age2)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Call:
+## lm(formula = INCWAGE ~ AGE + I(AGE^2) + female + Hispanic + educ_nohs + 
+##     educ_hs + educ_somecoll + educ_college, data = acs2021)
+## 
+## Residuals:
+##    Min     1Q Median     3Q    Max 
+## -93878 -25894  -7105  13029 753429 
+## 
+## Coefficients:
+##                 Estimate Std. Error t value Pr(>|t|)    
+## (Intercept)    1.959e+04  2.416e+02   81.07   <2e-16 ***
+## AGE            3.252e+03  9.076e+00  358.35   <2e-16 ***
+## I(AGE^2)      -3.559e+01  8.858e-02 -401.80   <2e-16 ***
+## female        -1.572e+04  6.701e+01 -234.52   <2e-16 ***
+## Hispanic      -3.409e+03  9.934e+01  -34.31   <2e-16 ***
+## educ_nohs     -5.642e+04  1.447e+02 -389.95   <2e-16 ***
+## educ_hs       -5.093e+04  1.103e+02 -461.74   <2e-16 ***
+## educ_somecoll -4.518e+04  1.189e+02 -379.99   <2e-16 ***
+## educ_college  -2.243e+04  1.208e+02 -185.61   <2e-16 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## Residual standard error: 54910 on 2702771 degrees of freedom
+##   (549819 observations deleted due to missingness)
+## Multiple R-squared:  0.1908, Adjusted R-squared:  0.1908 
+## F-statistic: 7.967e+04 on 8 and 2702771 DF,  p-value: < 2.2e-16
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{coeftest}\NormalTok{(model\_age2, }\AttributeTok{vcov =}\NormalTok{ vcovHC)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## t test of coefficients:
+## 
+##                  Estimate  Std. Error  t value  Pr(>|t|)    
+## (Intercept)    1.9585e+04  2.0380e+02   96.099 < 2.2e-16 ***
+## AGE            3.2523e+03  6.7969e+00  478.502 < 2.2e-16 ***
+## I(AGE^2)      -3.5593e+01  6.8951e-02 -516.211 < 2.2e-16 ***
+## female        -1.5716e+04  6.8311e+01 -230.061 < 2.2e-16 ***
+## Hispanic      -3.4085e+03  7.5478e+01  -45.159 < 2.2e-16 ***
+## educ_nohs     -5.6415e+04  1.7437e+02 -323.536 < 2.2e-16 ***
+## educ_hs       -5.0926e+04  1.7164e+02 -296.709 < 2.2e-16 ***
+## educ_somecoll -4.5182e+04  1.7638e+02 -256.166 < 2.2e-16 ***
+## educ_college  -2.2430e+04  1.9596e+02 -114.465 < 2.2e-16 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{modelsummary}\NormalTok{(}
+\NormalTok{ model\_age2,}
+  \AttributeTok{vcov =} \StringTok{"HC1"}\NormalTok{,}
+  \AttributeTok{statistic =} \StringTok{"(\{std.error\})"}\NormalTok{,}
+  \AttributeTok{stars =} \ConstantTok{TRUE}\NormalTok{,}
+  \AttributeTok{title =} \StringTok{"Regression of Income on Age"}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{table}
+\centering
+\begin{talltblr}[         %% tabularray outer open
+caption={Regression of Income on Age},
+note{}={+ p \num{< 0.1}, * p \num{< 0.05}, ** p \num{< 0.01}, *** p \num{< 0.001}},
+]                     %% tabularray outer close
+{                     %% tabularray inner open
+colspec={Q[]Q[]},
+hline{2}={1-2}{solid, black, 0.05em},
+hline{20}={1-2}{solid, black, 0.05em},
+hline{1}={1-2}{solid, black, 0.08em},
+hline{29}={1-2}{solid, black, 0.08em},
+column{2}={}{halign=c},
+column{1}={}{halign=l},
+}                     %% tabularray inner close
+& (1) \\
+(Intercept) & \num{19585.475}*** \\
+& (\num{203.804}) \\
+AGE & \num{3252.338}*** \\
+& (\num{6.797}) \\
+I(AGE\textasciicircum{}2) & \num{-35.593}*** \\
+& (\num{0.069}) \\
+female & \num{-15715.746}*** \\
+& (\num{68.311}) \\
+Hispanic & \num{-3408.516}*** \\
+& (\num{75.478}) \\
+educ\_nohs & \num{-56415.256}*** \\
+& (\num{174.370}) \\
+educ\_hs & \num{-50925.932}*** \\
+& (\num{171.636}) \\
+educ\_somecoll & \num{-45182.177}*** \\
+& (\num{176.378}) \\
+educ\_college & \num{-22430.253}*** \\
+& (\num{195.957}) \\
+Num.Obs. & \num{2702780} \\
+R2 & \num{0.191} \\
+R2 Adj. & \num{0.191} \\
+AIC & \num{66663802.6} \\
+BIC & \num{66663930.7} \\
+Log.Lik. & \num{-33331891.276} \\
+F & \num{55910.900} \\
+RMSE & \num{54913.17} \\
+Std.Errors & HC1 \\
+\end{talltblr}
+\end{table}
+
+From this regression, we can see that the quadratic regression examines
+the relationship between age and wage income while controlling for sex,
+Hispanic ethnicity, and education. The coefficient on age is positive
+(3,252), while the coefficient on age squared is negative (−35.59). This
+indicates a concave, inverted-U-shaped relationship between age and
+predicted wages. The estimated turning point is approximately 45.7
+years, suggesting that predicted wages peak around age 46 before
+declining.
+
+The coefficients on female and Hispanic are negative, indicating lower
+predicted wage income for women and Hispanic individuals relative to
+their respective comparison groups, holding the other included variables
+constant. The education coefficients are also negative relative to the
+omitted advanced-degree category. The model's R-squared is 0.1908,
+meaning that it explains approximately 19.08\% of the variation in wage
+income. The overall F-test is highly significant, indicating that the
+regressors are jointly associated with wage income. We can also see that
+all of these coeficients are statisitically significant as their p
+values are all below 0.1.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{model\_age3 }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(}
+\NormalTok{  INCWAGE }\SpecialCharTok{\textasciitilde{}}\NormalTok{ AGE }\SpecialCharTok{+} \FunctionTok{I}\NormalTok{(AGE}\SpecialCharTok{\^{}}\DecValTok{2}\NormalTok{) }\SpecialCharTok{+} \FunctionTok{I}\NormalTok{(AGE}\SpecialCharTok{\^{}}\DecValTok{3}\NormalTok{) }\SpecialCharTok{+}
+\NormalTok{    female }\SpecialCharTok{+}\NormalTok{ Hispanic }\SpecialCharTok{+}
+\NormalTok{    educ\_nohs }\SpecialCharTok{+}\NormalTok{ educ\_hs }\SpecialCharTok{+}\NormalTok{ educ\_somecoll }\SpecialCharTok{+}
+\NormalTok{    educ\_college,}
+  \AttributeTok{data =}\NormalTok{ acs2021}
+\NormalTok{)}
+
+\FunctionTok{summary}\NormalTok{(model\_age3)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Call:
+## lm(formula = INCWAGE ~ AGE + I(AGE^2) + I(AGE^3) + female + Hispanic + 
+##     educ_nohs + educ_hs + educ_somecoll + educ_college, data = acs2021)
+## 
+## Residuals:
+##    Min     1Q Median     3Q    Max 
+## -98392 -26223  -5565  13531 757995 
+## 
+## Coefficients:
+##                 Estimate Std. Error t value Pr(>|t|)    
+## (Intercept)   -6.013e+04  4.940e+02 -121.74   <2e-16 ***
+## AGE            8.984e+03  3.232e+01  277.96   <2e-16 ***
+## I(AGE^2)      -1.562e+02  6.589e-01 -237.03   <2e-16 ***
+## I(AGE^3)       7.650e-01  4.143e-03  184.66   <2e-16 ***
+## female        -1.581e+04  6.660e+01 -237.47   <2e-16 ***
+## Hispanic      -4.629e+03  9.894e+01  -46.79   <2e-16 ***
+## educ_nohs     -5.198e+04  1.458e+02 -356.65   <2e-16 ***
+## educ_hs       -4.945e+04  1.099e+02 -449.98   <2e-16 ***
+## educ_somecoll -4.388e+04  1.184e+02 -370.73   <2e-16 ***
+## educ_college  -2.251e+04  1.201e+02 -187.45   <2e-16 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## Residual standard error: 54570 on 2702770 degrees of freedom
+##   (549819 observations deleted due to missingness)
+## Multiple R-squared:  0.2009, Adjusted R-squared:  0.2009 
+## F-statistic: 7.55e+04 on 9 and 2702770 DF,  p-value: < 2.2e-16
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{coeftest}\NormalTok{(model\_age3, }\AttributeTok{vcov =}\NormalTok{ vcovHC)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## t test of coefficients:
+## 
+##                  Estimate  Std. Error t value  Pr(>|t|)    
+## (Intercept)   -6.0133e+04  3.7414e+02 -160.72 < 2.2e-16 ***
+## AGE            8.9836e+03  2.5170e+01  356.92 < 2.2e-16 ***
+## I(AGE^2)      -1.5617e+02  5.2662e-01 -296.55 < 2.2e-16 ***
+## I(AGE^3)       7.6499e-01  3.2907e-03  232.47 < 2.2e-16 ***
+## female        -1.5815e+04  6.7954e+01 -232.72 < 2.2e-16 ***
+## Hispanic      -4.6291e+03  7.6337e+01  -60.64 < 2.2e-16 ***
+## educ_nohs     -5.1984e+04  1.7555e+02 -296.12 < 2.2e-16 ***
+## educ_hs       -4.9450e+04  1.7111e+02 -288.99 < 2.2e-16 ***
+## educ_somecoll -4.3884e+04  1.7564e+02 -249.85 < 2.2e-16 ***
+## educ_college  -2.2511e+04  1.9487e+02 -115.52 < 2.2e-16 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{modelsummary}\NormalTok{(}
+\NormalTok{ model\_age3,}
+  \AttributeTok{vcov =} \StringTok{"HC1"}\NormalTok{,}
+  \AttributeTok{statistic =} \StringTok{"(\{std.error\})"}\NormalTok{,}
+  \AttributeTok{stars =} \ConstantTok{TRUE}\NormalTok{,}
+  \AttributeTok{title =} \StringTok{"Regression of Income on Age"}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{table}
+\centering
+\begin{talltblr}[         %% tabularray outer open
+caption={Regression of Income on Age},
+note{}={+ p \num{< 0.1}, * p \num{< 0.05}, ** p \num{< 0.01}, *** p \num{< 0.001}},
+]                     %% tabularray outer close
+{                     %% tabularray inner open
+colspec={Q[]Q[]},
+hline{2}={1-2}{solid, black, 0.05em},
+hline{22}={1-2}{solid, black, 0.05em},
+hline{1}={1-2}{solid, black, 0.08em},
+hline{31}={1-2}{solid, black, 0.08em},
+column{2}={}{halign=c},
+column{1}={}{halign=l},
+}                     %% tabularray inner close
+& (1) \\
+(Intercept) & \num{-60132.723}*** \\
+& (\num{374.138}) \\
+AGE & \num{8983.553}*** \\
+& (\num{25.170}) \\
+I(AGE\textasciicircum{}2) & \num{-156.171}*** \\
+& (\num{0.527}) \\
+I(AGE\textasciicircum{}3) & \num{0.765}*** \\
+& (\num{0.003}) \\
+female & \num{-15814.515}*** \\
+& (\num{67.954}) \\
+Hispanic & \num{-4629.111}*** \\
+& (\num{76.337}) \\
+educ\_nohs & \num{-51984.285}*** \\
+& (\num{175.554}) \\
+educ\_hs & \num{-49449.898}*** \\
+& (\num{171.112}) \\
+educ\_somecoll & \num{-43883.970}*** \\
+& (\num{175.640}) \\
+educ\_college & \num{-22511.033}*** \\
+& (\num{194.871}) \\
+Num.Obs. & \num{2702780} \\
+R2 & \num{0.201} \\
+R2 Adj. & \num{0.201} \\
+AIC & \num{66629916.6} \\
+BIC & \num{66630057.5} \\
+Log.Lik. & \num{-33314947.300} \\
+F & \num{58497.181} \\
+RMSE & \num{54569.99} \\
+Std.Errors & HC1 \\
+\end{talltblr}
+\end{table}
+
+The cubic regression examines the relationship between age and wage
+income while controlling for sex, Hispanic ethnicity, and education. The
+positive coefficient on age (8,983.60), negative coefficient on age
+squared (−156.17), and positive coefficient on age cubed (0.765)
+indicate a nonlinear relationship between age and predicted wages that
+may change direction across different ages. The coefficient on female is
+approximately −15,815, while the coefficient on Hispanic is
+approximately −4,629. Both indicate lower predicted wage income relative
+to the respective comparison groups, holding other variables constant.
+The education coefficients are also negative relative to the omitted
+advanced-degree category. The model's R-squared is 0.2009, meaning it
+explains approximately 20.09\% of the variation in wage income,
+improving on the quadratic model's 19.08\%. All coefficients are
+statistically significant using robust standard errors, with p-values
+below 0.001. Overall, the cubic model fits the data better than the
+quadratic model and allows for a more flexible relationship between age
+and wages.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{model\_age4 }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(}
+\NormalTok{  INCWAGE }\SpecialCharTok{\textasciitilde{}}\NormalTok{ AGE }\SpecialCharTok{+} \FunctionTok{I}\NormalTok{(AGE}\SpecialCharTok{\^{}}\DecValTok{2}\NormalTok{) }\SpecialCharTok{+} \FunctionTok{I}\NormalTok{(AGE}\SpecialCharTok{\^{}}\DecValTok{3}\NormalTok{) }\SpecialCharTok{+} \FunctionTok{I}\NormalTok{(AGE}\SpecialCharTok{\^{}}\DecValTok{4}\NormalTok{) }\SpecialCharTok{+}
+\NormalTok{    female }\SpecialCharTok{+}\NormalTok{ Hispanic }\SpecialCharTok{+}
+\NormalTok{    educ\_nohs }\SpecialCharTok{+}\NormalTok{ educ\_hs }\SpecialCharTok{+}\NormalTok{ educ\_somecoll }\SpecialCharTok{+}
+\NormalTok{    educ\_college,}
+  \AttributeTok{data =}\NormalTok{ acs2021}
+\NormalTok{)}
+
+\FunctionTok{summary}\NormalTok{(model\_age4)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Call:
+## lm(formula = INCWAGE ~ AGE + I(AGE^2) + I(AGE^3) + I(AGE^4) + 
+##     female + Hispanic + educ_nohs + educ_hs + educ_somecoll + 
+##     educ_college, data = acs2021)
+## 
+## Residuals:
+##     Min      1Q  Median      3Q     Max 
+## -101335  -25805   -5544   13631  756308 
+## 
+## Coefficients:
+##                 Estimate Std. Error t value Pr(>|t|)    
+## (Intercept)    1.111e+05  1.108e+03  100.31   <2e-16 ***
+## AGE           -7.877e+03  1.029e+02  -76.54   <2e-16 ***
+## I(AGE^2)       4.018e+02  3.301e+00  121.72   <2e-16 ***
+## I(AGE^3)      -6.722e+00  4.361e-02 -154.15   <2e-16 ***
+## I(AGE^4)       3.500e-02  2.029e-04  172.47   <2e-16 ***
+## female        -1.607e+04  6.625e+01 -242.55   <2e-16 ***
+## Hispanic      -4.020e+03  9.846e+01  -40.83   <2e-16 ***
+## educ_nohs     -5.654e+04  1.473e+02 -383.70   <2e-16 ***
+## educ_hs       -5.022e+04  1.094e+02 -459.11   <2e-16 ***
+## educ_somecoll -4.419e+04  1.177e+02 -375.32   <2e-16 ***
+## educ_college  -2.221e+04  1.194e+02 -185.95   <2e-16 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## Residual standard error: 54270 on 2702769 degrees of freedom
+##   (549819 observations deleted due to missingness)
+## Multiple R-squared:  0.2096, Adjusted R-squared:  0.2096 
+## F-statistic: 7.167e+04 on 10 and 2702769 DF,  p-value: < 2.2e-16
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{coeftest}\NormalTok{(model\_age4, }\AttributeTok{vcov =}\NormalTok{ vcovHC)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## t test of coefficients:
+## 
+##                  Estimate  Std. Error  t value  Pr(>|t|)    
+## (Intercept)    1.1114e+05  9.0150e+02  123.278 < 2.2e-16 ***
+## AGE           -7.8768e+03  8.4274e+01  -93.467 < 2.2e-16 ***
+## I(AGE^2)       4.0176e+02  2.7747e+00  144.793 < 2.2e-16 ***
+## I(AGE^3)      -6.7221e+00  3.6802e-02 -182.653 < 2.2e-16 ***
+## I(AGE^4)       3.4998e-02  1.6972e-04  206.208 < 2.2e-16 ***
+## female        -1.6069e+04  6.7823e+01 -236.922 < 2.2e-16 ***
+## Hispanic      -4.0200e+03  7.5998e+01  -52.896 < 2.2e-16 ***
+## educ_nohs     -5.6536e+04  1.7985e+02 -314.342 < 2.2e-16 ***
+## educ_hs       -5.0220e+04  1.7078e+02 -294.059 < 2.2e-16 ***
+## educ_somecoll -4.4190e+04  1.7471e+02 -252.924 < 2.2e-16 ***
+## educ_college  -2.2211e+04  1.9342e+02 -114.832 < 2.2e-16 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{modelsummary}\NormalTok{(}
+\NormalTok{ model\_age4,}
+  \AttributeTok{vcov =} \StringTok{"HC1"}\NormalTok{,}
+  \AttributeTok{statistic =} \StringTok{"(\{std.error\})"}\NormalTok{,}
+  \AttributeTok{stars =} \ConstantTok{TRUE}\NormalTok{,}
+  \AttributeTok{title =} \StringTok{"Regression of Income on Age"}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{table}
+\centering
+\begin{talltblr}[         %% tabularray outer open
+caption={Regression of Income on Age},
+note{}={+ p \num{< 0.1}, * p \num{< 0.05}, ** p \num{< 0.01}, *** p \num{< 0.001}},
+]                     %% tabularray outer close
+{                     %% tabularray inner open
+colspec={Q[]Q[]},
+hline{2}={1-2}{solid, black, 0.05em},
+hline{24}={1-2}{solid, black, 0.05em},
+hline{1}={1-2}{solid, black, 0.08em},
+hline{32}={1-2}{solid, black, 0.08em},
+column{2}={}{halign=c},
+column{1}={}{halign=l},
+}                     %% tabularray inner close
+& (1) \\
+(Intercept) & \num{111135.011}*** \\
+& (\num{901.493}) \\
+AGE & \num{-7876.784}*** \\
+& (\num{84.273}) \\
+I(AGE\textasciicircum{}2) & \num{401.762}*** \\
+& (\num{2.775}) \\
+I(AGE\textasciicircum{}3) & \num{-6.722}*** \\
+& (\num{0.037}) \\
+I(AGE\textasciicircum{}4) & \num{0.035}*** \\
+& (\num{0.000}) \\
+female & \num{-16068.705}*** \\
+& (\num{67.823}) \\
+Hispanic & \num{-4020.028}*** \\
+& (\num{75.998}) \\
+educ\_nohs & \num{-56535.845}*** \\
+& (\num{179.854}) \\
+educ\_hs & \num{-50219.633}*** \\
+& (\num{170.780}) \\
+educ\_somecoll & \num{-44189.637}*** \\
+& (\num{174.715}) \\
+educ\_college & \num{-22211.118}*** \\
+& (\num{193.422}) \\
+Num.Obs. & \num{2702780} \\
+R2 & \num{0.210} \\
+R2 Adj. & \num{0.210} \\
+AIC & \num{66600335.9} \\
+BIC & \num{66600489.6} \\
+Log.Lik. & \num{-33300155.952} \\
+RMSE & \num{54272.17} \\
+Std.Errors & HC1 \\
+\end{talltblr}
+\end{table}
+
+The quartic regression examines the relationship between age and wage
+income while controlling for sex, Hispanic ethnicity, and education. The
+coefficient on female is approximately −16,069, while the coefficient on
+Hispanic is approximately −4,020, indicating lower predicted wage income
+relative to the respective comparison groups, holding other variables
+constant. The education coefficients are also negative relative to the
+omitted advanced-degree category. The model's R-squared is 0.2096,
+meaning it explains approximately 20.96\% of the variation in wage
+income, compared with 20.09\% for the cubic model and 19.08\% for the
+quadratic model. All coefficients are statistically significant using
+robust standard errors, with p-values below 0.001. Overall, the quartic
+model provides the best fit of the three based on R-squared, although a
+more complex model is not necessarily the best for interpretation or
+prediction.
+
+In the quadratic model, predicted wage income peaks at approximately age
+46. This comes from the estimated coefficients on age and age squared:
+When higher-order polynomials are added, the predicted peak can change:
+Cubic model (Age³): The estimated local maximum occurs at approximately
+age 41, based on setting the derivative of the cubic equation equal to
+zero. Quartic model (Age⁴): The estimated local maximum occurs at
+approximately age 46 in the adult age range, but the quartic equation
+allows additional turning points and a more complex shape. Thus, adding
+higher-order age terms improves model fit. However, the estimated peak
+is sensitive to the polynomial specification.
+
+\subsection{Hypothesis test of whether all of those higher-order
+polynomial terms are jointly
+significant}\label{hypothesis-test-of-whether-all-of-those-higher-order-polynomial-terms-are-jointly-significant}
+
+For the quartic model, we test whether the cubic and quartic terms
+jointly contribute to explaining wage income beyond the quadratic model.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{waldtest}\NormalTok{(}
+\NormalTok{  model\_age2,}
+\NormalTok{  model\_age4,}
+  \AttributeTok{vcov =} \ControlFlowTok{function}\NormalTok{(x) }\FunctionTok{vcovHC}\NormalTok{(x, }\AttributeTok{type =} \StringTok{"HC1"}\NormalTok{)}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Wald test
+## 
+## Model 1: INCWAGE ~ AGE + I(AGE^2) + female + Hispanic + educ_nohs + educ_hs + 
+##     educ_somecoll + educ_college
+## Model 2: INCWAGE ~ AGE + I(AGE^2) + I(AGE^3) + I(AGE^4) + female + Hispanic + 
+##     educ_nohs + educ_hs + educ_somecoll + educ_college
+##    Res.Df Df     F    Pr(>F)    
+## 1 2702771                       
+## 2 2702769  2 54749 < 2.2e-16 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{waldtest}\NormalTok{(}
+\NormalTok{  model\_age2,}
+\NormalTok{  model\_age3,}
+  \AttributeTok{vcov =} \ControlFlowTok{function}\NormalTok{(x) }\FunctionTok{vcovHC}\NormalTok{(x, }\AttributeTok{type =} \StringTok{"HC1"}\NormalTok{)}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Wald test
+## 
+## Model 1: INCWAGE ~ AGE + I(AGE^2) + female + Hispanic + educ_nohs + educ_hs + 
+##     educ_somecoll + educ_college
+## Model 2: INCWAGE ~ AGE + I(AGE^2) + I(AGE^3) + female + Hispanic + educ_nohs + 
+##     educ_hs + educ_somecoll + educ_college
+##    Res.Df Df     F    Pr(>F)    
+## 1 2702771                       
+## 2 2702770  1 54042 < 2.2e-16 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+\end{verbatim}
+
+The Wald test results indicate that the higher-order polynomial terms
+are jointly statistically significant. Comparing the quadratic and cubic
+models, the test produces an F-statistic of 54,042 with a p-value below
+0.001. Similarly, comparing the quadratic and quartic models produces an
+F-statistic of 54,749 with a p-value below 0.001. Therefore, we reject
+the null hypothesis that the additional polynomial terms are jointly
+equal to zero. These results suggest that adding higher-order age terms
+significantly improves the model's explanation of wage income,
+supporting the use of a more flexible nonlinear relationship between age
+and wages.
+
+\end{document}

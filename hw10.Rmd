@@ -1,0 +1,351 @@
+---
+title: "ECO B2000 HW 10"
+author: "Simon Acevedo"
+date: "2026-11-12"
+output: html_document
+---
+
+```{r}
+library(ggplot2)
+library(tidyverse)
+library(haven)
+library(dplyr)
+```
+
+```{r}
+load("ACS2021_couples.RData")
+```
+
+### Lab 8 Addendum
+
+
+## I could not find these dummies in the `acs2021_couples` data only in the `acs2021_recoded` data. So, I did my best to create the dummy variables myself. 
+
+```{r}
+acs2021_couples <- acs2021_couples %>%
+  mutate(
+    educ_nohs = case_when(
+      EDUCD %in% c(
+        "No schooling completed",
+        "Nursery school, preschool",
+        "Kindergarten",
+        "Grade 1", "Grade 2", "Grade 3", "Grade 4",
+        "Grade 5", "Grade 6", "Grade 7", "Grade 8",
+        "Grade 9", "Grade 10", "Grade 11",
+        "12th grade, no diploma"
+      ) ~ 1,
+      EDUCD == "N/A" ~ NA_real_,
+      TRUE ~ 0
+    ),
+
+    educ_hs = case_when(
+      EDUCD %in% c(
+        "Regular high school diploma",
+        "GED or alternative credential"
+      ) ~ 1,
+      EDUCD == "N/A" ~ NA_real_,
+      TRUE ~ 0
+    ),
+
+    educ_somecoll = case_when(
+      EDUCD %in% c(
+        "Some college, but less than 1 year",
+        "1 or more years of college credit, no degree",
+        "Associate's degree, type not specified"
+      ) ~ 1,
+      EDUCD == "N/A" ~ NA_real_,
+      TRUE ~ 0
+    ),
+
+    educ_college = case_when(
+      EDUCD == "Bachelor's degree" ~ 1,
+      EDUCD == "N/A" ~ NA_real_,
+      TRUE ~ 0
+    ),
+
+    educ_advdeg = case_when(
+      EDUCD %in% c(
+        "Master's degree",
+        "Professional degree beyond a bachelor's degree",
+        "Doctoral degree"
+      ) ~ 1,
+      EDUCD == "N/A" ~ NA_real_,
+      TRUE ~ 0
+    )
+  )
+
+
+```
+
+
+## Now that the difficult work is done, we can finally work with our new education dummies. We just need to make sure everything is in order for our new variables. 
+
+```{r}
+acs2021_couples$age_diff <- acs2021_couples$AGE - acs2021_couples$h_age
+```
+
+```{r}
+acs2021_couples$h_sex <- fct_recode(as.factor(acs2021_couples$h_sex), 
+                                                "Male"="1",
+                                                "Female"="2")
+```
+
+
+```{r}
+trad_data <- acs2021_couples %>% filter( (SEX == "Female") & (h_sex == "Male") )
+
+trad_data$he_more_than_4yrs_than_her <- as.numeric(trad_data$age_diff < -4)
+```
+
+
+## Here we create `State_factor`.
+
+```{r}
+# fix each variable you want in your regression
+# this example is for small version, 
+# he_more_than_4yrs_than_her ~ educ_hs + educ_somecoll + educ_college + educ_advdeg + AGE + State_factor
+
+# you can change this part, depending on your analysis
+dat_use <- trad_data
+
+dat_use$State_factor <- as.factor(dat_use$STATEFIP)
+
+dat_use <- dat_use %>%
+  filter(
+    !is.na(he_more_than_4yrs_than_her),
+    !is.na(educ_hs),
+    !is.na(educ_somecoll),
+    !is.na(educ_college),
+    !is.na(educ_advdeg),
+    !is.na(AGE),
+    !is.na(STATEFIP)
+  )
+
+d_y_varb <- data.frame(model.matrix(~ dat_use$he_more_than_4yrs_than_her)) 
+
+d_educ_hs <- data.frame(model.matrix(~ dat_use$educ_hs))
+d_educ_somecoll <- data.frame(model.matrix(~ dat_use$educ_somecoll))
+d_educ_college <- data.frame(model.matrix(~ dat_use$educ_college))
+d_educ_advdeg <- data.frame(model.matrix(~ dat_use$educ_advdeg))
+d_age <- data.frame(model.matrix(~ dat_use$AGE))
+d_State <- data.frame(model.matrix(~ dat_use$State_factor)) # which is big!
+```
+
+```{r}
+sum( colSums(d_State) == 0) # should be zero
+```
+
+
+## Then this puts them all together.
+
+```{r}
+# there are better ways to code this, but this should be more robust to your other choices
+
+dat_for_analysis_sub <- data.frame(
+  d_y_varb[,2], # need [] since model.matrix includes intercept term
+  d_educ_hs[,2],
+  d_educ_somecoll[,2],
+  d_educ_college[,2],
+  d_educ_advdeg[,2],
+  d_age[,2],
+  d_State[,2:length(d_State)] ) # this last term is why model.matrix 
+
+
+# this is just about me being anal-retentive, see difference in names(dat_for_analysis_sub) before and after running this bit
+names(dat_for_analysis_sub)
+names(dat_for_analysis_sub) <- sub("dat_use.","",names(dat_for_analysis_sub)) # drops each repetition of dat_use with some regexp foo 
+names(dat_for_analysis_sub) <- sub("factor","",names(dat_for_analysis_sub)) # drops each repetition of factor
+
+names(dat_for_analysis_sub)[1] <- "he_more_than_4yrs_than_her"
+names(dat_for_analysis_sub)[2:5] <- c("HS","SomeColl","College","AdvDeg")
+names(dat_for_analysis_sub)[6] <- "Age"
+
+names(dat_for_analysis_sub)
+```
+
+
+## Here, we create training data and test data.
+
+```{r}
+require("standardize")
+set.seed(654321)
+NN <- length(dat_for_analysis_sub$he_more_than_4yrs_than_her)
+
+restrict_1 <- (runif(NN) < 0.1) # use 10% as training data, ordinarily this would be much bigger but start small
+summary(restrict_1) # you should understand wtf this variable is for
+dat_train <- subset(dat_for_analysis_sub, restrict_1)
+dat_test <- subset(dat_for_analysis_sub, !restrict_1)
+
+# again check this below, should be zero
+sum( colSums(dat_train) == 0)
+```
+
+```{r}
+library(reformulas)
+library(lme4)
+library(standardize)
+
+formula_sobj <- reformulate( names(dat_for_analysis_sub[2:length(dat_for_analysis_sub)]), response = "he_more_than_4yrs_than_her")
+
+sobj <- standardize(formula_sobj, dat_train, family = binomial) # standardized object
+
+s_dat_test <- predict(sobj, dat_test)
+```
+
+
+# Now our OLS models can run like this. 
+
+```{r}
+# OLS linear probability model
+model_lpm1 <- lm(sobj$formula, data = sobj$data)
+summary(model_lpm1)
+pred_vals_lpm <- predict(model_lpm1, s_dat_test)
+pred_model_lpm1 <- (pred_vals_lpm > mean(pred_vals_lpm))
+table(pred = pred_model_lpm1, true = dat_test$he_more_than_4yrs_than_her )
+
+# logit 
+model_logit1 <- glm(sobj$formula, family = binomial, data = sobj$data)
+summary(model_logit1)
+pred_vals <- predict(model_logit1, s_dat_test, type = "response")
+pred_model_logit1 <- (pred_vals > mean(pred_vals) )
+table(pred = pred_model_logit1, true = dat_test$he_more_than_4yrs_than_her )
+```
+
+
+
+### Lab 9
+
+```{r}
+# for now, really simplify the education dummy
+trad_data$BA_plus <- trad_data$educ_college + trad_data$educ_advdeg
+# (and check your understanding, will this ever equal 2?)
+
+# whole dataset
+model_lpm_v1 <- lm(he_more_than_4yrs_than_her ~ BA_plus + AGE + + I(AGE*BA_plus), data = trad_data)
+summary(model_lpm_v1)
+# ignoring h_educ for now -- you can add
+
+dat_use_BAplus <- trad_data %>% filter(as.logical(BA_plus)) 
+dat_use_ltBA <- trad_data %>% filter(!as.logical(BA_plus)) 
+
+# now split into 2 parts
+model_lpm_v1_BAplus <- lm(he_more_than_4yrs_than_her ~ AGE, data = dat_use_BAplus)
+summary(model_lpm_v1_BAplus)
+model_lpm_v1_ltBA <- lm(he_more_than_4yrs_than_her ~ AGE, data = dat_use_ltBA)
+summary(model_lpm_v1_ltBA)
+```
+
+
+## Random Forest
+
+```{r}
+require(randomForest)
+
+set.seed(54321)
+
+# Select a random sample of 10,000 observations
+sample_data <- sobj$data[
+  sample(nrow(sobj$data), 10000),
+]
+
+# Run the random forest model
+model_randFor <- randomForest(
+  as.factor(he_more_than_4yrs_than_her) ~ .,
+  data = sample_data,
+  ntree = 100,
+  importance = TRUE,
+  proximity = TRUE
+)
+
+print(model_randFor)
+round(importance(model_randFor), 2)
+varImpPlot(model_randFor)
+```
+
+```{r}
+# look at confusion matrix for this too
+pred_model1 <- predict(model_randFor,  s_dat_test)
+table(pred = pred_model1, true = dat_test$he_more_than_4yrs_than_her)
+```
+* The Random Forest model achieved an overall accuracy of approximately 74.6%. However, the confusion matrix shows that it performed much better at predicting 0 than 1. It correctly identified 276,953 observations as 0 but only correctly identified 744 observations as 1. It also produced considerably more false negatives (92,276) than false positives (977). This suggests that the model struggles to identify the positive outcome and tends to predict 0.
+
+* Regarding variable importance, both the Mean Decrease Accuracy and Mean Decrease Gini plots suggest that the college and education-related dummy variables are among the most important predictors. In comparison, the state dummy variables generally appear less important.
+
+* Overall, although Random Forest achieves relatively high accuracy, it performs poorly at identifying class 1. Therefore, its accuracy alone does not fully reflect its predictive performance.
+
+
+
+## Support Vector Machines
+
+```{r}
+require(e1071)
+# tuned_parameters <- tune.svm(as.factor(pub_work) ~ ., data = sobj$data, gamma = 10^(-3:0), cost = 10^(-2:2)) 
+# summary(tuned_parameters)
+# figure best parameters and input into next
+svm.model <- svm(as.factor(he_more_than_4yrs_than_her) ~ ., data = sobj$data, cost = 1, gamma = 0.1)
+svm.pred <- predict(svm.model, s_dat_test)
+table(pred = svm.pred, true = dat_test$he_more_than_4yrs_than_her)
+```
+
+* The SVM model achieved an overall accuracy of approximately 74.9%, but this is misleading because it predicted every observation as class 0. It correctly classified 277,930 observations as 0 but failed to identify a single observation belonging to class 1, resulting in 93,020 false negatives and no true positives.
+
+* This suggests that the SVM heavily favors the majority category and struggles to distinguish between the two outcome groups. Although its overall accuracy is slightly higher than the Random Forest model, it performs worse at identifying class 1. Overall, the SVM does not appear to be an improvement over Random Forest, since it completely fails to identify positive outcomes.
+
+
+## Elastic Net - LASSO + Ridge
+
+```{r}
+# Elastic Net
+require(glmnet)
+model1_elasticnet <-  glmnet(as.matrix(sobj$data[,-1]),sobj$data$he_more_than_4yrs_than_her) 
+# default is alpha = 1, lasso
+
+plot(model1_elasticnet, label = TRUE)
+
+cvmodel1_elasticnet = cv.glmnet(data.matrix(sobj$data[,-1]),data.matrix(sobj$data$he_more_than_4yrs_than_her)) 
+cvmodel1_elasticnet$lambda.min
+log(cvmodel1_elasticnet$lambda.min)
+coef(cvmodel1_elasticnet, s = "lambda.min")
+
+pred1_elasnet <- predict(model1_elasticnet, newx = data.matrix(s_dat_test), s = cvmodel1_elasticnet$lambda.min)
+pred_model1_elasnet <- (pred1_elasnet < mean(pred1_elasnet))
+
+model2_elasticnet <-  glmnet(as.matrix(sobj$data[,-1]),sobj$data$he_more_than_4yrs_than_her, alpha = 0) 
+# or try different alpha values to see if you can improve
+```
+```{r}
+print(model1_elasticnet)
+```
+
+```{r}
+table(pred = pred_model1_elasnet, true = dat_test$he_more_than_4yrs_than_her)
+```
+```{r}
+print(model2_elasticnet)
+```
+
+* LASSO (alpha = 1) selects important explanatory variables by shrinking some coefficients to zero, while Ridge (alpha = 0) retains all 55 predictors but reduces their coefficient sizes.
+
+* The confusion matrix shows relatively poor predictive performance, with an overall accuracy of approximately 50.1%. The model struggles to distinguish between the two outcome categories, producing a large number of false positives and false negatives. Overall, LASSO is useful for identifying important variables, while Ridge retains all predictors. However, the model's predictive accuracy is relatively low compared with Random Forest and SVM.
+
+
+
+## Spike and Slab
+
+```{r}
+require(spikeslab)
+set.seed(54321)
+model1_spikeslab <- spikeslab(sobj$formula, data = sobj$data)
+plot(model1_spikeslab)
+```
+
+```{r}
+summary(model1_spikeslab)
+print(model1_spikeslab)
+```
+
+* The Spike and Slab model selected 37 explanatory variables out of 56, with an estimated mean squared error of 0.1853. The most important explanatory variables appear to be Age, College, Advanced Degree and Some College. In comparison, most state dummy variables have relatively small coefficients, suggesting they contribute less to explaining the outcome.
+
+* The BMA and GNET estimates are also fairly similar, particularly for the education variables, suggesting that age and education are consistently important predictors. Overall, Spike and Slab is useful for identifying relevant explanatory variables and reducing the influence of less important ones.
+
+

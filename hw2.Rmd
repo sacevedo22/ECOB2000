@@ -1,0 +1,88 @@
+---
+title: ' ECO B2000 HW#2'
+author: "Simon Acevedo"
+date: "2026-09-17"
+output:
+  pdf_document: default
+  html_document: default
+---
+## **Group: I worked with Hana.**
+
+### Part I: 
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(readxl)
+```
+
+We must develop and implement a method to determine whether or not our tampered dice is fair or not. Let us start by looking at our experimental roll data: 
+```{r}
+data <- read_excel("dice_data.xlsx")
+data
+```
+
+```{r}
+sum(data$rolls_result == 6)
+```
+We can see that there were $7$ sixes rolled. 
+
+```{r}
+how_many_rolls <- 20
+```
+
+
+```{r}
+# for first time
+lots_of_sim_rolls <- sample(1:6,how_many_rolls, replace = TRUE)
+
+# do 100 more simulations
+for (indx in 1:100) {
+  sim_rolls <- sample(1:6,how_many_rolls, replace = TRUE)
+  lots_of_sim_rolls <- data.frame(lots_of_sim_rolls,sim_rolls)
+}
+```
+
+Taking some stats of these simulations we can find the mean and the standard deviation of that mean. 
+
+```{r}
+mean(colMeans(lots_of_sim_rolls))
+```
+
+```{r}
+sd(colMeans(lots_of_sim_rolls))
+```
+
+Now going back to our experimental rolls we can find the mean value of the rolls. 
+
+```{r}
+mean(data$rolls_result)
+```
+
+We can see that the mean value is higher than in our theoretical simulation. Now to quantify how fair this tempered dice is, let us see how many standard deviations it is away from the mean of the fair simulations.
+
+```{r}
+(mean(data$rolls_result) - mean(colMeans(lots_of_sim_rolls))) / (sd(colMeans(lots_of_sim_rolls)))
+```
+
+Using this we can compute the confidence level and p value. 
+
+```{r}
+z <- 1.77531
+
+confidence <- 2 * pnorm(z) - 1
+confidence
+```
+
+
+```{r}
+z <- 1.77531
+
+p_value <- 2 * (1 - pnorm(abs(z)))
+p_value
+```
+
+**So our, way to test this is that we will say that if the mean value is at least 2 standard deviations above the mean value of our simulation of 100 rolls, it is unfair. This gives us a 95.5% confidence level. Since, we are only approximately 1.775 standard deviations above the mean value of our simulation, we cannot conclude that our dice is unfair under our criteria. We have a confidence level of approximately 92.4% which is a decent confidence level but not ideal.** 
+
+

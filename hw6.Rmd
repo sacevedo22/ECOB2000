@@ -1,0 +1,266 @@
+---
+title: "ECO B2000 HW#6"
+author: "Simon Acevedo"
+date: "2026-10-16"
+output:
+  html_document: default
+  pdf_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(ggplot2)
+library(tidyverse)
+library(haven)
+library(viridis)
+```
+
+
+```{r}
+load("acs2021_recoded.RData")
+head(acs2021)
+```
+
+
+```{r}
+summary(acs2021)
+```
+
+
+```{r}
+set.seed(12345)
+NN_obs <- length(acs2021$AGE)
+select1 <- (runif(NN_obs) < 0.50)
+smaller_data <- subset(acs2021,select1)
+```
+
+```{r}
+acs_coll <- acs2021 %>% filter(DEGFIELD != "N/A")
+```
+
+```{r}
+table(acs2021$educ_college)
+```
+
+```{r}
+acs_subgroup <- acs2021 %>% filter((AGE >= 25) & (AGE <= 55) & 
+                                     (LABFORCE == 2) & 
+                                     (WKSWORK2 > 4) & 
+                                     (UHRSWORK >= 35) &
+                                     (Hispanic == 1) & 
+                                     (female == 1) & 
+                                     ((educ_college == 1) | (educ_advdeg == 1)))
+```
+
+```{r}
+compare_fields <- (   (acs2021$DEGFIELDD == "Civil Engineering") |
+                  (acs2021$DEGFIELDD == "Electrical Engineering") |
+                  (acs2021$DEGFIELDD == "Mechanical Engineering") |
+                  (acs2021$DEGFIELDD == "Computer Science") | 
+                  (acs2021$DEGFIELDD == "Psychology") |
+                  (acs2021$DEGFIELDD == "Political Science and Government") |
+                  (acs2021$DEGFIELDD == "Economics") |
+                  (acs2021$EDUC == "Grade 12")  )
+
+acs_compare_f <- acs2021 %>% filter((compare_fields & (AGE >= 25) & (AGE <= 65)) )
+
+acs_compare_f$DEGFIELDD <- fct_drop(acs_compare_f$DEGFIELDD)
+
+
+acs_compare_f$degree_recode <- recode_factor(acs_compare_f$DEGFIELDD, 
+                                            "Economics" = "Econ",
+                                            "Civil Engineering" = "Engr",
+                                            "Electrical Engineering" = "Engr",
+                                            "Mechanical Engineering" = "Engr",
+                                            "Computer Science" = "CS",
+                                            "Political Science and Government" = "PoliSci",
+                                            "Psychology" = "Psych",
+                                            .default = "HS")
+
+
+p_age_income <- ggplot(data = acs_compare_f,
+                       mapping = aes(x = AGE,
+                                     y = INCWAGE,
+                                     color = degree_recode,
+                                     fill = degree_recode))
+
+p_age_income + geom_smooth(aes(color=degree_recode, fill=degree_recode)) + 
+  scale_color_viridis_d(option = "inferno", end = 0.85) + 
+  scale_fill_viridis_d(option = "inferno", end = 0.65) + 
+  labs(x = "Age", y = "Income",color = "field") + guides(fill = "none")
+```
+
+```{r}
+acs_compare_f$age_range <- cut(acs_compare_f$AGE, breaks = c(20.5, 30.5, 40.5, 50.5, 60.5, 70.5) )
+levels(acs_compare_f$age_range) <- c("20s","30s","40s","50s","60s")
+
+inc_by_agerange_degree <- acs_compare_f %>%
+  group_by(age_range,degree_recode) %>%
+  summarize(
+    avg = mean(INCWAGE, na.rm = TRUE),
+    stdev = sd(INCWAGE, na.rm = TRUE), 
+    n_obs = n()
+  ) 
+
+
+library(knitr)
+kable(inc_by_agerange_degree)
+```
+
+```{r}
+attach(acs2021)
+model_v1 <- lm(INCWAGE ~ AGE)
+detach()
+
+model_v2 <- lm(acs2021$INCWAGE ~ acs2021$AGE)
+
+model_v3 <- lm(INCWAGE ~ AGE, data = acs2021)
+```
+
+```{r}
+summary(model_v3)
+```
+
+```{r}
+library(lmtest)
+library(sandwich)
+coeftest(model_v3, vcov = vcovHC)
+```
+
+```{r}
+library(modelsummary)
+modelsummary(
+  model_v3,
+  vcov = "HC1",
+  statistic = "({std.error})",
+  stars = TRUE,
+  title = "Regression of Income on Age"
+)
+```
+
+
+## Regression Models I ran. 
+
+
+
+
+```{r}
+model_age2 <- lm(
+  INCWAGE ~ AGE + I(AGE^2) +
+    female + Hispanic +
+    educ_nohs + educ_hs + educ_somecoll +
+    educ_college,
+  data = acs2021
+)
+
+summary(model_age2)
+```
+```{r}
+coeftest(model_age2, vcov = vcovHC)
+```
+
+```{r}
+modelsummary(
+ model_age2,
+  vcov = "HC1",
+  statistic = "({std.error})",
+  stars = TRUE,
+  title = "Regression of Income on Age"
+)
+```
+
+From this regression, we can see that the quadratic regression examines the relationship between age and wage income while controlling for sex, Hispanic ethnicity, and education. The coefficient on age is positive (3,252), while the coefficient on age squared is negative (−35.59). This indicates a concave, inverted-U-shaped relationship between age and predicted wages. The estimated turning point is approximately 45.7 years, suggesting that predicted wages peak around age 46 before declining.
+
+The coefficients on female and Hispanic are negative, indicating lower predicted wage income for women and Hispanic individuals relative to their respective comparison groups, holding the other included variables constant. The education coefficients are also negative relative to the omitted advanced-degree category.  The model's R-squared is 0.1908, meaning that it explains approximately 19.08% of the variation in wage income. The overall F-test is highly significant, indicating that the regressors are jointly associated with wage income. We can also see that all of these coeficients are statisitically significant as their p values are all below 0.1.
+
+
+
+```{r} 
+model_age3 <- lm(
+  INCWAGE ~ AGE + I(AGE^2) + I(AGE^3) +
+    female + Hispanic +
+    educ_nohs + educ_hs + educ_somecoll +
+    educ_college,
+  data = acs2021
+)
+
+summary(model_age3)
+```
+
+```{r}
+coeftest(model_age3, vcov = vcovHC)
+```
+
+```{r}
+modelsummary(
+ model_age3,
+  vcov = "HC1",
+  statistic = "({std.error})",
+  stars = TRUE,
+  title = "Regression of Income on Age"
+)
+```
+
+The cubic regression examines the relationship between age and wage income while controlling for sex, Hispanic ethnicity, and education. The positive coefficient on age (8,983.60), negative coefficient on age squared (−156.17), and positive coefficient on age cubed (0.765) indicate a nonlinear relationship between age and predicted wages that may change direction across different ages. The coefficient on female is approximately −15,815, while the coefficient on Hispanic is approximately −4,629. Both indicate lower predicted wage income relative to the respective comparison groups, holding other variables constant. The education coefficients are also negative relative to the omitted advanced-degree category. The model's R-squared is 0.2009, meaning it explains approximately 20.09% of the variation in wage income, improving on the quadratic model's 19.08%. All coefficients are statistically significant using robust standard errors, with p-values below 0.001. Overall, the cubic model fits the data better than the quadratic model and allows for a more flexible relationship between age and wages.
+
+
+
+
+
+```{r}
+model_age4 <- lm(
+  INCWAGE ~ AGE + I(AGE^2) + I(AGE^3) + I(AGE^4) +
+    female + Hispanic +
+    educ_nohs + educ_hs + educ_somecoll +
+    educ_college,
+  data = acs2021
+)
+
+summary(model_age4)
+```
+
+```{r}
+coeftest(model_age4, vcov = vcovHC)
+```
+
+```{r}
+modelsummary(
+ model_age4,
+  vcov = "HC1",
+  statistic = "({std.error})",
+  stars = TRUE,
+  title = "Regression of Income on Age"
+)
+```
+
+The quartic regression examines the relationship between age and wage income while controlling for sex, Hispanic ethnicity, and education. The coefficient on female is approximately −16,069, while the coefficient on Hispanic is approximately −4,020, indicating lower predicted wage income relative to the respective comparison groups, holding other variables constant. The education coefficients are also negative relative to the omitted advanced-degree category. The model's R-squared is 0.2096, meaning it explains approximately 20.96% of the variation in wage income, compared with 20.09% for the cubic model and 19.08% for the quadratic model. All coefficients are statistically significant using robust standard errors, with p-values below 0.001. Overall, the quartic model provides the best fit of the three based on R-squared, although a more complex model is not necessarily the best for interpretation or prediction.
+
+In the quadratic model, predicted wage income peaks at approximately age 46. This comes from the estimated coefficients on age and age squared: When higher-order polynomials are added, the predicted peak can change: Cubic model (Age³): The estimated local maximum occurs at approximately age 41, based on setting the derivative of the cubic equation equal to zero. Quartic model (Age⁴): The estimated local maximum occurs at approximately age 46 in the adult age range, but the quartic equation allows additional turning points and a more complex shape. Thus, adding higher-order age terms improves model fit. However, the estimated peak is sensitive to the polynomial specification. 
+
+
+
+
+## Hypothesis test of whether all of those higher-order polynomial terms are jointly significant
+
+For the quartic model, we test whether the cubic and quartic terms jointly contribute to explaining wage income beyond the quadratic model.
+
+```{r}
+waldtest(
+  model_age2,
+  model_age4,
+  vcov = function(x) vcovHC(x, type = "HC1")
+)
+```
+
+```{r}
+waldtest(
+  model_age2,
+  model_age3,
+  vcov = function(x) vcovHC(x, type = "HC1")
+)
+```
+
+The Wald test results indicate that the higher-order polynomial terms are jointly statistically significant. Comparing the quadratic and cubic models, the test produces an F-statistic of 54,042 with a p-value below 0.001. Similarly, comparing the quadratic and quartic models produces an F-statistic of 54,749 with a p-value below 0.001. Therefore, we reject the null hypothesis that the additional polynomial terms are jointly equal to zero. These results suggest that adding higher-order age terms significantly improves the model's explanation of wage income, supporting the use of a more flexible nonlinear relationship between age and wages.

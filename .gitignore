@@ -1,0 +1,27 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+
+# Mac system files
+.DS_Store
+
+# R temporary files
+.RDataTmp*
+.Rapp.history
+
+# Temporary output files
+*.log
+
+# Econometrics datasets
+ACS2021_couples.RData
+acs2021_recoded.RData
+d_HHP2020_241.Rdata
+dice_data.xlsx
+EOFcat >> .gitignore << 'EOF'
+
+# Econometrics datasets
+ACS2021_couples.RData
+acs2021_recoded.RData
+d_HHP2020_241.Rdata
+dice_data.xlsx

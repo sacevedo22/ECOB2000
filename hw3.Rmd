@@ -1,0 +1,220 @@
+---
+title: "ECO B2000 HW#3"
+author: "Simon Acevedo"
+date: "2026-09-25"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+load("d_HHP2020_24.RData")
+head(d_HHP2020_24)
+```
+
+
+```{r}
+library(tidyverse)
+library(ggplot2)
+```
+
+```{r}
+summary(d_HHP2020_24$income_midpoint)
+```
+
+```{r}
+summary(d_HHP2020_24$income_midpoint_factor)
+```
+
+### Heres a few basic graphs the lab instructed us to play around with first. 
+```{r}
+# might want to plot a more modestly sized dataset, to start
+HHP_NY <- d_HHP2020_24 %>% filter(State == "New York")
+
+# or compare NY & NJ
+HHP_NY_NJ <- d_HHP2020_24 %>% filter((State == "New York") | (State == "New Jersey") )
+```
+
+```{r}
+p <- ggplot(data = HHP_NY_NJ,
+            mapping = aes(x = Education, fill = State))
+p + geom_bar()
+```
+
+```{r}
+p + geom_bar(position = "fill") # meh
+```
+
+```{r}
+p + geom_bar(mapping = aes(
+  y = after_stat(prop),
+  group = State)) 
+```
+
+```{r}
+p + geom_bar(position = "dodge",
+             mapping = aes(
+               y = after_stat(prop),
+               group = State)) # now compares the 2 histograms, might be useful 
+```
+
+```{r}
+d_HHP2020_24$partnered <- (d_HHP2020_24$Mar_Stat == "Married") | 
+                      (d_HHP2020_24$Mar_Stat == "widowed") | 
+                      (d_HHP2020_24$Mar_Stat == "divorced") |
+                      (d_HHP2020_24$Mar_Stat == "separated")
+# if ever partnered
+xtabs( ~ Mar_Stat + partnered, data = d_HHP2020_24) # just to check
+```
+
+
+```{r}
+HHP_NY <- d_HHP2020_24 %>% filter(State == "New York")
+HHP_NY_NJ <- d_HHP2020_24 %>% filter((State == "New York") | (State == "New Jersey") )
+```
+
+```{r}
+HHP_NY_NJ_under45 <- HHP_NY_NJ %>% filter(Age < 45)
+
+HHP_NY_NJ_under45$Age_groups <- cut(HHP_NY_NJ_under45$Age,
+                            breaks = c(-Inf, 24.5, 29.5, 34.5, 39.5, Inf),
+                            labels = c("under 25","25 to 29","30 to 34","35 to 39", "40 to 44"))
+
+# check that it looks right:
+HHP_NY_NJ_under45 %>% group_by(Age_groups) %>% summarize(mn = mean(Age))
+```
+
+```{r}
+p_MS_Age <- ggplot(data = HHP_NY_NJ_under45,
+            mapping = aes(x = Age_groups, fill = Mar_Stat))
+
+p_MS_Age + geom_bar(position = "stack", stat = "count")  
+```
+
+
+```{r}
+frac_MS_byAge <- HHP_NY_NJ_under45 %>% 
+  group_by(Age_groups, Mar_Stat) %>% 
+  summarize( n = n() ) %>% 
+  mutate(freq_in_group = n / sum(n) )
+```
+
+```{r}
+p_frac_MS_Age <- ggplot(data = frac_MS_byAge, 
+                        mapping = aes(x = Age_groups, 
+                                      y = freq_in_group * 100, # make a percentage
+                                      fill = Mar_Stat))
+
+p_frac_MS_Age + geom_bar(stat = "identity")  
+```
+
+## Now here are some graphs that I came up with that I thought were useful. 
+
+## 1. Household income distribution by state
+
+```{r}
+income_by_state <- HHP_NY_NJ %>%
+  filter(!is.na(State),
+         !is.na(income_midpoint_factor)) %>%
+  count(State, income_midpoint_factor) %>%
+  group_by(State) %>%
+  mutate(percent = n / sum(n) * 100) %>%
+  ungroup()
+
+ggplot(income_by_state,
+       aes(x = income_midpoint_factor,
+           y = percent,
+           fill = State)) +
+  geom_col(position = "dodge") +
+  labs(
+    x = "Household income mid",
+    y = "Percent within state",
+    fill = "State",
+    title = "Household income distribution in New York and New Jersey"
+  )
+
+```
+
+In this graph we see that between the states the distribution of income is pretty even, with New York having slightly higher representation across the lower end and New Jersey having slightly higher representation on the higher end. However, the graph is a little hard to read and doesn't really tell us much. There is no clear trend here. 
+
+
+## 2. Partnership status across age groups
+
+```{r}
+HHP_NY_NJ_under45 %>%
+  filter(!is.na(Age_groups),
+         !is.na(partnered)) %>%
+  ggplot(aes(x = Age_groups, fill = partnered)) +
+  geom_bar(position = "fill") +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    x = "Age group",
+    y = "Percent",
+    fill = "Ever partnered",
+    title = "Partnership status across age groups"
+  )
+```
+This graph is substantially better as it shows those that have been partnered across age groups as a percentage. The graph is easier to read as well. We can clearly see that as age goes up, the percentage of those that have been partnered increases (increasing the most as we go from the 25 to 29 age range to the 30 to 34 age range.)
+
+
+
+## 3. Household income by partnership status
+
+```{r}
+income_partnered <- HHP_NY_NJ_under45 %>%
+  filter(!is.na(income_midpoint_factor),
+         !is.na(partnered)) %>%
+  count(partnered, income_midpoint_factor) %>%
+  group_by(partnered) %>%
+  mutate(percent = n / sum(n) * 100) %>%
+  ungroup()
+
+ggplot(income_partnered,
+       aes(x = income_midpoint_factor,
+           y = percent,
+           fill = partnered)) +
+  geom_col(position = "dodge") +
+  labs(
+    x = "Household income mid",
+    y = "Percent",
+    fill = "Ever partnered",
+    title = "Household income by partnership status"
+  )
+
+```
+This graph shows those that have been partnered over ranges of household incomes (the midpoint of those ranges represent the ranges). We can clearly see that as household income increases, the share of those that have been partnered increases. We can also see that in the lower household income ranges, those that have never been partnered have a higher percentage than those that have. Thus, not only age but also income seems to have an effect on partnership, but also age. However, the graph isn't the cleanest and could be better organized or easier to read. 
+
+
+## 4. Household income, partnership, and age
+
+```{r}
+age_income_partner <- HHP_NY_NJ_under45 %>%
+  filter(!is.na(income_midpoint_factor),
+         !is.na(partnered)) %>%
+  count(Age_groups, partnered, income_midpoint_factor) %>%
+  group_by(Age_groups, partnered) %>%
+  mutate(percent = n / sum(n) * 100) %>%
+  ungroup()
+
+
+ggplot(age_income_partner,
+       aes(x = income_midpoint_factor,
+           y = percent,
+           fill = partnered)) +
+  geom_col(position = "dodge") +
+  facet_wrap(~ Age_groups) +
+  labs(
+    x = "Household income mid",
+    y = "Percent",
+    fill = "Ever partnered",
+    title = "Household income and partnership status across age groups"
+  ) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+```
+
+These plots combine both partnership over household income and age groups. We can see the similar trend of the percentage of those partnered increasing as household income increases in the later three age groups. However, we do not see a clear pattern in the first two age groups (which could indicate different partnering dynamics in younger people). Thus, this graph does provide some useful info but overall it could be better. It also could be easier to read and less messy. There is also no clear trend here.

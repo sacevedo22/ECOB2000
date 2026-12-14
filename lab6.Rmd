@@ -1,0 +1,145 @@
+---
+title: "lab6"
+author: "Simon Acevedo"
+date: "2026-10-15"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+
+```{r}
+load("ACS2021_couples.RData")
+head(acs2021_couples)
+```
+
+```{r}
+summary(acs2021_couples$i)
+```
+
+
+```{r}
+acs2021_couples$age_diff <- acs2021_couples$AGE - acs2021_couples$h_age
+```
+
+```{r}
+table(acs2021_couples$SEX, useNA = "ifany")
+table(acs2021_couples$h_sex, useNA = "ifany")
+summary(acs2021_couples$age_diff)
+```
+```{r}
+acs2021_couples$h_sex <- fct_recode(as.factor(acs2021_couples$h_sex), 
+                                                "Male"="1",
+                                                "Female"="2")
+```
+
+
+```{r}
+summary(acs2021_couples$age_diff[(acs2021_couples$SEX == "Female")&(acs2021_couples$h_sex == "Male")])
+summary(acs2021_couples$age_diff[(acs2021_couples$SEX == "Male")&(acs2021_couples$h_sex == "Female")])
+summary(acs2021_couples$age_diff[(acs2021_couples$SEX == "Male")&(acs2021_couples$h_sex == "Male")])
+summary(acs2021_couples$age_diff[(acs2021_couples$SEX == "Female")&(acs2021_couples$h_sex == "Female")])
+```
+
+```{r}
+summary(acs2021_couples$AGE[(acs2021_couples$SEX == "Female")&(acs2021_couples$h_sex == "Male")])
+summary(acs2021_couples$h_age[(acs2021_couples$SEX == "Female")&(acs2021_couples$h_sex == "Male")])
+```
+
+```{r}
+acs2021_couples$educ_numeric <- fct_recode(acs2021_couples$EDUC,
+                                           "0" = "N/A or no schooling",
+                                           "2" = "Nursery school to grade 4",
+                                           "6.5" = "Grade 5, 6, 7, or 8",
+                                           "9" = "Grade 9",
+                                           "10" = "Grade 10",
+                                           "11" = "Grade 11",
+                                           "12" = "Grade 12",
+                                           "13" = "1 year of college",
+                                           "14" = "2 years of college",
+                                           "15" = "4 years of college",
+                                           "16" = "5+ years of college")
+
+acs2021_couples$educ_numeric <- droplevels(acs2021_couples$educ_numeric)
+
+acs2021_couples$educ_numeric <- as.numeric(levels(acs2021_couples$educ_numeric))[acs2021_couples$educ_numeric]
+
+acs2021_couples$h_educ_numeric <- fct_recode(acs2021_couples$h_educ,
+                                           "0" = "N/A or no schooling",
+                                           "2" = "Nursery school to grade 4",
+                                           "6.5" = "Grade 5, 6, 7, or 8",
+                                           "9" = "Grade 9",
+                                           "10" = "Grade 10",
+                                           "11" = "Grade 11",
+                                           "12" = "Grade 12",
+                                           "13" = "1 year of college",
+                                           "14" = "2 years of college",
+                                           "15" = "4 years of college",
+                                           "16" = "5+ years of college")
+
+acs2021_couples$h_educ_numeric <- droplevels(acs2021_couples$h_educ_numeric)
+
+acs2021_couples$h_educ_numeric <- as.numeric(levels(acs2021_couples$h_educ_numeric))[acs2021_couples$h_educ_numeric]
+
+acs2021_couples$educ_diff <- acs2021_couples$educ_numeric - acs2021_couples$h_educ_numeric
+```
+
+```{r}
+class(acs2021_couples$educ_numeric)
+class(acs2021_couples$h_educ_numeric)
+
+head(acs2021_couples$educ_numeric)
+head(acs2021_couples$h_educ_numeric)
+
+table(acs2021_couples$educ_numeric)
+table(acs2021_couples$h_educ_numeric)
+```
+
+```{r}
+acs_subgroup <- acs2021_couples %>% filter((AGE >= 25) & (AGE <= 55) & 
+                                     (LABFORCE == 2) 
+                                     & (WKSWORK2 > 4) 
+                                     & (UHRSWORK >= 35) )
+```
+
+```{r}
+library(AER)
+
+m1 <- lm(age_diff ~ INCTOT, 
+         data = acs2021_couples)
+
+m2 <- lm(age_diff ~ INCTOT + I(INCTOT^2) + I(INCTOT^3), 
+         data = acs2021_couples)
+
+coeftest(m1, vcov = vcovHC)
+coeftest(m2, vcov = vcovHC)
+```
+
+
+```{r}
+waldtest(m1, m2, vcov = vcovHC)
+```
+
+
+
+```{r}
+library(modelsummary)
+
+models <- list(
+  "M 1" = lm(age_diff ~ INCTOT, data = acs2021_couples),
+  "M 2" = lm(age_diff ~ INCTOT + I(INCTOT^2) + I(INCTOT^3), data = acs2021_couples) ) 
+
+modelsummary(models, stars = TRUE)
+```
+
+```{r}
+summary(acs2021_couples$INCTOT)
+```
+
+
+
+
+

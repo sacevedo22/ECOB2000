@@ -1,0 +1,491 @@
+---
+title: "ECO B2000 HW#8"
+author: "Simon Acevedo"
+date: "2026-10-22"
+output:
+  html_document: default
+  pdf_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(ggplot2)
+library(tidyverse)
+library(haven)
+library(lmtest)
+library(sandwich)
+library(dplyr)
+library(car)
+```
+
+
+```{r}
+load("ACS2021_couples.RData")
+```
+
+## Here we create useful labels in the `RACE` and `h_race` data. 
+```{r}
+acs2021_couples$RACE <- fct_recode(as.factor(acs2021_couples$RACE),
+                                      "White" = "1",
+                                      "Black" = "2",
+                                      "American Indian or Alaska Native" = "3",
+                                      "Chinese" = "4",
+                                      "Japanese" = "5",
+                                      "Other Asian or Pacific Islander" = "6",
+                                      "Other race" = "7",
+                                      "two races" = "8",
+                                      "three races" = "9")
+                                      
+acs2021_couples$h_race <- fct_recode(as.factor(acs2021_couples$h_race),
+                                   "White" = "1",
+                                   "Black" = "2",
+                                   "American Indian or Alaska Native" = "3",
+                                   "Chinese" = "4",
+                                   "Japanese" = "5",
+                                   "Other Asian or Pacific Islander" = "6",
+                                   "Other race" = "7",
+                                   "two races" = "8",
+                                   "three races" = "9")
+
+acs2021_couples$HISPAN <- fct_recode(as.factor(acs2021_couples$HISPAN),
+                                     "Not Hispanic" = "0",
+                                     "Mexican" = "1",
+                                     "Puerto Rican" = "2",
+                                     "Cuban" = "3",
+                                     "Other" = "4")
+acs2021_couples$h_hispan <- fct_recode(as.factor(acs2021_couples$h_hispan),
+                                     "Not Hispanic" = "0",
+                                     "Mexican" = "1",
+                                     "Puerto Rican" = "2",
+                                     "Cuban" = "3",
+                                     "Other" = "4")
+```
+
+```{r}
+table(acs2021_couples$RACE, useNA = "ifany")
+table(acs2021_couples$h_race, useNA = "ifany")
+table(acs2021_couples$HISPAN, useNA = "ifany")
+table(acs2021_couples$h_hispan, useNA = "ifany")
+```
+
+## Here is the recreation of the simple measure of years of education we did in a previous lab. This makes it easier to work with `EDUC` and `h_educ` data.
+
+```{r}
+acs2021_couples$educ_numeric <- fct_recode(acs2021_couples$EDUC,
+                                           "0" = "N/A or no schooling",
+                                           "2" = "Nursery school to grade 4",
+                                           "6.5" = "Grade 5, 6, 7, or 8",
+                                           "9" = "Grade 9",
+                                           "10" = "Grade 10",
+                                           "11" = "Grade 11",
+                                           "12" = "Grade 12",
+                                           "13" = "1 year of college",
+                                           "14" = "2 years of college",
+                                           "15" = "4 years of college",
+                                           "16" = "5+ years of college")
+
+acs2021_couples$educ_numeric <- droplevels(acs2021_couples$educ_numeric)
+
+acs2021_couples$educ_numeric <- as.numeric(levels(acs2021_couples$educ_numeric))[acs2021_couples$educ_numeric]
+
+acs2021_couples$h_educ_numeric <- fct_recode(acs2021_couples$h_educ,
+                                           "0" = "N/A or no schooling",
+                                           "2" = "Nursery school to grade 4",
+                                           "6.5" = "Grade 5, 6, 7, or 8",
+                                           "9" = "Grade 9",
+                                           "10" = "Grade 10",
+                                           "11" = "Grade 11",
+                                           "12" = "Grade 12",
+                                           "13" = "1 year of college",
+                                           "14" = "2 years of college",
+                                           "15" = "4 years of college",
+                                           "16" = "5+ years of college")
+
+acs2021_couples$h_educ_numeric <- droplevels(acs2021_couples$h_educ_numeric)
+
+acs2021_couples$h_educ_numeric <- as.numeric(levels(acs2021_couples$h_educ_numeric))[acs2021_couples$h_educ_numeric]
+
+acs2021_couples$educ_diff <- acs2021_couples$educ_numeric - acs2021_couples$h_educ_numeric
+```
+
+```{r}
+table(acs2021_couples$educ_numeric, useNA = "ifany")
+table(acs2021_couples$h_educ_numeric, useNA = "ifany")
+```
+
+## Here we fix the labeling of `h_sex` so that we can easily work with the data.
+```{r}
+acs2021_couples$h_sex <- fct_recode(as.factor(acs2021_couples$h_sex), 
+                                                "Male"="1",
+                                                "Female"="2")
+```
+
+## Here we create `age_diff` as we did in the prervious lab. 
+```{r}
+acs2021_couples$age_diff <- acs2021_couples$AGE - acs2021_couples$h_age
+```
+
+
+## Dummy variable created for if the man is more than 4 years older than the woman and he is the head of the house. 
+```{r}
+trad_data <- acs2021_couples %>% filter( (SEX == "Female") & (h_sex == "Male") )
+
+trad_data$he_more_than_4yrs_than_her <- as.numeric(trad_data$age_diff < -4)
+```
+
+```{r}
+table(trad_data$he_more_than_4yrs_than_her,cut(trad_data$age_diff,c(-100,-10, -5, 0, 5, 10, 100)))
+```
+
+## The first two regressions that are run, will be including age and education variables. Our dependent variable, or $y$, here is `he_more_than_4yrs_than_her`. 
+
+```{r}
+ols_out1 <- lm(he_more_than_4yrs_than_her ~ educ_numeric + h_educ_numeric + AGE, data = trad_data)
+summary(ols_out1)
+ols_out2 <- lm(he_more_than_4yrs_than_her ~ EDUC + h_educ + AGE, data = trad_data)
+summary(ols_out2)
+```
+
+```{r}
+coeftest(ols_out1, vcov = vcovHC)
+coeftest(ols_out2, vcov = vcovHC)
+```
+
+```{r}
+library(modelsummary)
+
+modelsummary(
+  list(
+    "model 1" = ols_out1,
+    "model 2" = ols_out2
+  ),
+  vcov = "HC1",
+  statistic = "({std.error})",
+  stars = TRUE,
+  title = "Regression Results: Educational Attainment"
+)
+```
+
+## Here are some intersting graphs that visualize our regression results. 
+
+```{r}
+# Extract robust regression results
+edu_results <- coeftest(
+  ols_out2,
+  vcov = vcovHC(ols_out2, type = "HC1")
+)
+
+edu_results <- data.frame(
+  term = rownames(edu_results),
+  estimate = edu_results[, 1],
+  std.error = edu_results[, 2]
+)
+
+# Calculate 95% confidence intervals
+edu_results <- edu_results %>%
+  mutate(
+    conf.low = estimate - 1.96 * std.error,
+    conf.high = estimate + 1.96 * std.error
+  ) %>%
+  filter(grepl("^EDUC|^h_educ", term))
+
+# Create graph
+ggplot(edu_results, aes(x = estimate, y = reorder(term, estimate))) +
+  geom_point(color = "steelblue", size = 2) +
+  geom_errorbarh(aes(xmin = conf.low, xmax = conf.high),
+                 height = 0.2) +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  labs(
+    title = "Education and Spousal Age Differences",
+    x = "Estimated coefficient",
+    y = "Education category"
+  ) +
+  theme_minimal()
+```
+
+```{r}
+ggplot(trad_data, aes(x = educ_numeric,
+                      y = he_more_than_4yrs_than_her)) +
+  stat_summary(
+    fun = mean,
+    geom = "point",
+    color = "steelblue",
+    size = 3
+  ) +
+  stat_summary(
+    fun = mean,
+    geom = "line",
+    aes(group = 1),
+    color = "red"
+  ) +
+  labs(
+    title = "Education and Spousal Age Differences",
+    x = "Wife's Years of Education",
+    y = "Proportion with Husband More Than 4 Years Older"
+  ) +
+  theme_minimal()
+```
+
+
+
+```{r}
+ggplot(trad_data, aes(x = EDUC,
+                      y = he_more_than_4yrs_than_her)) +
+  stat_summary(fun = mean, geom = "bar", fill = "darkgreen") +
+  labs(
+    title = "Spousal Age Differences by Wife's Education",
+    x = "Wife's Education",
+    y = "Proportion with Husband More Than 4 Years Older"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+
+
+## Model 1: Education and Age Differences Between Spouses
+
+* This regression examines the relationship between both spouses' educational attainment and the likelihood that the husband is more than four years older than his wife in traditional couples. The results show that both spouses' education levels are negatively and statistically significantly associated with this likelihood (p less than 0.001). 
+
+* Specifically, a one-unit increase in the wife's education score is associated with a 0.98 percentage-point decrease in the probability of having a husband more than four years older, while a one-unit increase in the husband's education score is associated with a 0.37 percentage-point decrease, holding other variables constant. The wife's current age is also negatively associated with the outcome, with each additional year corresponding to a 0.22 percentage-point decrease in this probability. Overall, the model is statistically significant (p less than 0.001), although its R-squared of 0.01157 indicates that it explains approximately 1.16% of the variation in the outcome. 
+
+## Model 2: Categorical Education and Spousal Age Differences
+
+* This regression examines the relationship between spouses' educational attainment and the likelihood that the husband is more than four years older than his wife in traditional relationships. The results show that higher education levels are generally negatively associated with this likelihood for both spouses, compared with the reference category of no schooling. 
+
+* For example, wives with four or more years of college have approximately 10.5–11.9 percentage-point lower probabilities of having a substantially older husband. The wife's current age is also negatively associated with the outcome, with each additional year corresponding to a 0.24 percentage-point decrease in this probability. The model is statistically significant (p less than 0.001), but its R-squared of 0.01323 indicates that it explains only 1.32% of the variation in the outcome.
+
+
+## Joint Hypothesis Tests
+
+```{r}
+linearHypothesis(
+  ols_out2,
+  c(
+    "EDUCNursery school to grade 4 = 0",
+    "EDUCGrade 5, 6, 7, or 8 = 0",
+    "EDUCGrade 9 = 0",
+    "EDUCGrade 10 = 0",
+    "EDUCGrade 11 = 0",
+    "EDUCGrade 12 = 0",
+    "EDUC1 year of college = 0",
+    "EDUC2 years of college = 0",
+    "EDUC4 years of college = 0",
+    "EDUC5+ years of college = 0"
+  ),
+  vcov. = vcovHC(ols_out2, type = "HC1")
+)
+```
+
+```{r}
+linearHypothesis(
+  ols_out2,
+  c(
+    "h_educNursery school to grade 4 = 0",
+    "h_educGrade 5, 6, 7, or 8 = 0",
+    "h_educGrade 9 = 0",
+    "h_educGrade 10 = 0",
+    "h_educGrade 11 = 0",
+    "h_educGrade 12 = 0",
+    "h_educ1 year of college = 0",
+    "h_educ2 years of college = 0",
+    "h_educ4 years of college = 0",
+    "h_educ5+ years of college = 0"
+  ),
+  vcov. = vcovHC(ols_out2, type = "HC1")
+)
+```
+
+
+* The joint hypothesis test for the wife's education is highly statistically significant (F = 131.51, p< 0.001). Therefore, we reject the null hypothesis that all of the wife's education coefficients are jointly equal to zero. This indicates that the wife's educational attainment, considered as a whole, is significantly associated with the likelihood of her husband being more than four years older, controlling for the husband's education and the wife's age. At least one education category differs significantly from the reference category.
+
+* Similarly, the joint hypothesis test for the husband's education is also highly statistically significant (F = 42.638, p less than 0.001). Therefore, we also reject the null hypothesis in this case. This indicates that the husband's educational attainment, considered as a whole, is significantly associated with the likelihood of having a wife who is more than four years younger, controlling for the wife's education and current age. At least one education category differs significantly from the reference category.
+
+## This next regression includes variables related to education, age, and region.
+```{r}
+ols_out3 <- lm(
+  he_more_than_4yrs_than_her ~ educ_numeric + h_educ_numeric + AGE + as.factor(REGION),
+  data = trad_data
+)
+summary(ols_out3)
+```
+
+```{r}
+coeftest(ols_out3, vcov = vcovHC)
+```
+
+```{r}
+modelsummary(
+  list("model 3" = ols_out3),
+  vcov = "HC1",
+  statistic = "({std.error})",
+  stars = TRUE,
+  title = "Regression Results: Education and Region"
+)
+```
+
+
+* This regression examines how spouses' education, the wife's age, and geographic region relate to the likelihood that the husband is more than four years older than his wife. Both spouses' education levels and the wife's current age are negatively and statistically significantly associated with this likelihood (p less than 0.001). 
+
+* Compared with the reference region (REGION 11), regions 21 and 22 have significantly lower probabilities of a larger age gap, while regions 31 and 42 have significantly higher probabilities. The remaining regional differences are not statistically significant. Overall, the model is statistically significant (p less than 0.001), with an R-squared of 0.01283, meaning it explains approximately 1.28% of the variation in the outcome.
+
+
+# In the last regression we will take a look at race. 
+
+```{r}
+ols_out4 <- lm(
+  he_more_than_4yrs_than_her ~ educ_numeric + h_educ_numeric + AGE + RACE + h_race + HISPAN + h_hispan,
+  data = trad_data
+)
+
+summary(ols_out4)
+```
+
+
+```{r}
+coeftest(ols_out4, vcov = vcovHC(ols_out4, type = "HC1"))
+```
+
+```{r}
+modelsummary(
+  list("model 4" = ols_out4),
+  vcov = "HC1",
+  statistic = "({std.error})",
+  stars = TRUE,
+  title = "Regression Results: Education, Race and Hispanic Origin"
+)
+```
+
+
+
+
+
+
+* This regression examines how spouses' education, age, race, and Hispanic origin relate to the likelihood that the husband is more than four years older than his wife. Both spouses' education levels and the wife's age are negatively and statistically significantly associated with this likelihood.
+* Compared with the White reference category, several racial groups show significant differences, particularly Chinese and Other Asian or Pacific Islander wives, who have higher estimated probabilities of having a substantially older husband. The husband's race also shows significant differences across several categories.
+* Hispanic origin is also associated with the outcome for some categories, although not all are statistically significant. Overall, the model is statistically significant (p less than 0.001), with an R-squared of 0.01768, meaning it explains approximately 1.77% of the variation in the outcome.
+
+## Joint Hypothesis tests for wife's and husband's race. 
+
+```{r}
+linearHypothesis(
+  ols_out4,
+  c(
+    "RACEBlack = 0",
+    "RACEAmerican Indian or Alaska Native = 0",
+    "RACEChinese = 0",
+    "RACEJapanese = 0",
+    "RACEOther Asian or Pacific Islander = 0",
+    "RACEOther race = 0",
+    "RACEtwo races = 0",
+    "RACEthree races = 0"
+  ),
+  vcov. = vcovHC(ols_out4, type = "HC1")
+)
+```
+
+```{r}
+linearHypothesis(
+  ols_out4,
+  c(
+    "h_raceBlack = 0",
+    "h_raceAmerican Indian or Alaska Native = 0",
+    "h_raceChinese = 0",
+    "h_raceJapanese = 0",
+    "h_raceOther Asian or Pacific Islander = 0",
+    "h_raceOther race = 0",
+    "h_racetwo races = 0",
+    "h_racethree races = 0"
+  ),
+  vcov. = vcovHC(ols_out4, type = "HC1")
+)
+```
+
+## Wife's race (`RACE`)
+
+* The joint hypothesis test for the wife's race is highly statistically significant (F = 93.507, p less than 0.001). Therefore, we reject the null hypothesis that all race coefficients are jointly zero. This indicates that the wife's race, considered as a whole, is significantly associated with the likelihood of having a husband more than four years older, controlling for the other variables in the regression.
+
+
+## Husband's race (`h_race`)
+
+* The joint hypothesis test for the husband's race is also highly statistically significant (F = 18.979, p less than 0.001). Therefore, we reject the null hypothesis that all of the husband's race coefficients are jointly zero. This indicates that the husband's race, considered as a whole, is significantly associated with the likelihood of having a wife more than four years younger, controlling for the other variables.
+
+* Comparison: Both spouses' race variables are jointly significant, although the wife's race has a larger F-statistic, suggesting stronger statistical evidence of an association with the outcome.
+
+## Here are some interesting graphs that visualize the regression results for models 3 and 4. 
+
+```{r}
+ggplot(trad_data, aes(x = as.factor(REGION),
+                      y = he_more_than_4yrs_than_her)) +
+  stat_summary(fun = mean, geom = "bar", fill = "firebrick") +
+  labs(
+    title = "Spousal Age Differences Across Regions",
+    x = "Census Region",
+    y = "Proportion with Husband More Than 4 Years Older"
+  ) +
+  theme_minimal()
+```
+
+
+```{r}
+ggplot(trad_data, aes(
+  x = educ_numeric,
+  y = he_more_than_4yrs_than_her,
+  color = RACE
+)) +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(
+    title = "Education and Spousal Age Differences by Race",
+    x = "Wife's Education",
+    y = "Probability Husband Is More Than 4 Years Older",
+    color = "Wife's Race"
+  ) +
+  theme_minimal()
+```
+
+
+```{r}
+library(ggplot2)
+library(dplyr)
+library(lmtest)
+library(sandwich)
+
+race_results <- coeftest(
+  ols_out4,
+  vcov = vcovHC(ols_out4, type = "HC1")
+)
+
+race_plot <- data.frame(
+  term = rownames(race_results),
+  estimate = race_results[, 1],
+  se = race_results[, 2]
+) %>%
+  filter(grepl("^RACE|^h_race", term)) %>%
+  mutate(
+    lower = estimate - 1.96 * se,
+    upper = estimate + 1.96 * se
+  )
+
+ggplot(race_plot, aes(
+  x = estimate,
+  y = reorder(term, estimate)
+)) +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  geom_errorbarh(
+    aes(xmin = lower, xmax = upper),
+    height = 0.2,
+    color = "red"
+  ) +
+  geom_point(color = "seagreen", size = 3) +
+  labs(
+    title = "Race and Spousal Age Differences",
+    subtitle = "Estimated coefficients with 95% robust confidence intervals",
+    x = "Regression coefficient",
+    y = "Race category"
+  ) +
+  theme_minimal()
+```
+

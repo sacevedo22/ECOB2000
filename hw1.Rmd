@@ -1,0 +1,138 @@
+---
+title: "ECO B2000 Homework #1"
+author: "Simon Acevedo"
+date: "9/11/26"
+output:
+  pdf_document: default
+  html_document: default
+  word_document: default
+---
+
+## Names of people in my study group: During the first class I worked with Cheema. 
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+load("d_HHP2020_24.RData")
+#glimpse(d_HHP2020_24)
+d_HHP2020_24[1:30,1:6]
+```
+
+```{r}
+attach(d_HHP2020_24)
+```
+
+```{r}
+summary(d_HHP2020_24)
+```
+
+```{r}
+summary(Age[Gender == "female"])
+```
+
+```{r}
+summary(Age[Gender == "male"])
+```
+
+```{r}
+summary(Age[Gender == "trans"])
+```
+
+```{r}
+summary(Age[Gender == "other"])
+```
+
+```{r}
+mean(Age[Gender == "female"])
+```
+
+```{r}
+sd(Age[Gender == "female"])
+```
+
+```{r}
+mean(Age[Gender == "male"])
+```
+
+```{r}
+sd(Age[Gender == "male"])
+```
+
+```{r}
+hist(Age[ (Age > 80) ])
+```
+
+```{r}
+mean(Age[ (Gender == "female") & (Age < 88) ]) 
+```
+
+```{r}
+summary(Education)
+```
+
+```{r}
+library(tidyverse)
+```
+
+```{r}
+summary(State)
+```
+
+```{r}
+d_HHP2020_24 %>%
+  group_by(State) %>%
+  summarize(
+    avg = mean(Age),
+    stdev = sd(Age), 
+    n_obs = n()
+  ) 
+```
+
+
+```{r}
+d_HHP2020_24 %>%
+  group_by(State) %>%
+  summarize(
+    age90th = quantile(Age,probs = 0.9),
+    age10th = quantile(Age,probs = 0.1), 
+    n_obs = n()
+  ) %>%
+  arrange(desc(age90th), .by_group = TRUE)
+```
+
+```{r}
+table(Education,Gender)
+```
+
+```{r}
+xtabs(~ Education + Gender)
+```
+
+```{r}
+prop.table(table(Education,Gender))
+```
+
+```{r}
+mean(Age[(Region == "Northeast")])
+```
+
+```{r}
+# alternatively
+restrict1 <- as.logical((Region == "Northeast"))
+dat_northeast <- subset(d_HHP2020_24, restrict1)
+
+
+mean(Age)
+```
+
+## Interesting Questions about the Household Pulse Data: 
+
+* How did household income loss vary across racial, age, education, and geographic groups?
+
+* How does household income affect levels of anxiety and worry?
+
+* Are people in different types of employment equally likely to experience recent household job loss?
+
+* How does the number of children in a household relate to household size, income, and marital status?
